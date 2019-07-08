@@ -17,6 +17,7 @@
 //
 
 #include "qtremoteobjectglobal.h"
+#include "qremoteobjectprotocolversion_p.h"
 #include "qremoteobjectsource.h"
 #include "qconnectionfactories.h"
 
@@ -157,7 +158,8 @@ QDataStream& operator>>(QDataStream &stream, QAS_ &info);
 class DataStreamPacket : public QDataStream
 {
 public:
-    DataStreamPacket(quint16 id = QtRemoteObjects::InvokePacket);
+    DataStreamPacket(QtRemoteObjects::ProtocolVersion npv = QtRemoteObjects::ProtocolVersion::QtRO1_3,
+                     quint16 id = QtRemoteObjects::InvokePacket);
 
     void setId(quint16 id)
     {
@@ -180,6 +182,8 @@ public:
         return array;
     }
 
+    QtRemoteObjects::ProtocolVersion protocolVersion() const { return pv; }
+
     void reset()
     {
         baseAddress = 0;
@@ -191,6 +195,7 @@ private:
     QByteArray array;
     int baseAddress;
     int size;
+    QtRemoteObjects::ProtocolVersion pv;
 
     Q_DISABLE_COPY(DataStreamPacket)
 };
@@ -231,9 +236,11 @@ public:
     virtual void deserializeInitPacket(QDataStream &, QVariantList &) = 0;
     virtual void deserializeInvokeReplyPacket(QDataStream &in, int &ackedSerialId,
                                               QVariant &value) = 0;
+    virtual QtRemoteObjects::ProtocolVersion protocolVersion() const = 0;
     void send(const QSet<QtROIoDeviceBase *> &connections);
     void send(const QVector<QtROIoDeviceBase *> &connections);
     void send(QtROIoDeviceBase *connection);
+
 
 protected:
     // A payload can consist of one or more packets
@@ -244,6 +251,7 @@ protected:
 class QDataStreamCodec : public CodecBase
 {
 public:
+    QDataStreamCodec(QtRemoteObjects::ProtocolVersion pv) : m_packet(pv) {}
     void serializeObjectListPacket(const ObjectInfoList &) override;
     void deserializeObjectListPacket(QDataStream &in, ObjectInfoList &) override;
     void serializeInitPacket(const QRemoteObjectRootSource *) override;
@@ -266,6 +274,7 @@ public:
     void deserializeInitPacket(QDataStream &, QVariantList &) override;
     void deserializeInvokeReplyPacket(QDataStream &in, int &ackedSerialId,
                                       QVariant &value) override;
+    virtual QtRemoteObjects::ProtocolVersion protocolVersion() const override { return m_packet.protocolVersion(); }
 
 protected:
     const QByteArray &getPayload() override {

@@ -27,6 +27,10 @@ class QtROIoDeviceBasePrivate;
 class QtROClientIoDevicePrivate;
 class QtROExternalIoDevicePrivate;
 
+namespace QtRemoteObjects {
+enum class ProtocolVersion;
+}
+
 class Q_REMOTEOBJECTS_EXPORT QtROIoDeviceBase : public QObject
 {
     Q_OBJECT
@@ -49,6 +53,7 @@ public:
     void addSource(const QString &);
     void removeSource(const QString &);
     QSet<QString> remoteObjects() const;
+    QtRemoteObjects::ProtocolVersion protocolVersion() const;
 
 Q_SIGNALS:
     void readyRead();

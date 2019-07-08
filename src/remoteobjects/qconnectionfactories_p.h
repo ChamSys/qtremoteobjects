@@ -29,13 +29,6 @@
 
 QT_BEGIN_NAMESPACE
 
-namespace QtRemoteObjects {
-
-static const int dataStreamVersion = QDataStream::Qt_6_2;
-static const QLatin1String protocolVersion("QtRO 2.0");
-
-}
-
 class QtROExternalIoDevice : public QtROIoDeviceBase
 {
     Q_OBJECT

@@ -325,7 +325,7 @@ void QDataStreamCodec::serializeProperty(QDataStream &ds, const QRemoteObjectSou
 void QDataStreamCodec::serializeHandshakePacket()
 {
     m_packet.setId(Handshake);
-    m_packet << QString(protocolVersion);
+    m_packet << QString(protocolVersionString(m_packet.protocolVersion()));
     m_packet.finishPacket();
 }
 
@@ -575,6 +575,8 @@ static void serializeGadgets(QDataStream &ds, const QSet<const QMetaObject *> &g
     QSet<const QMetaObject *> dynamicEnumMetaObjects;
     for (const auto &metaEnum : enums) {
         auto const metaObject = metaEnum.enclosingMetaObject();
+        if (metaObject == nullptr)
+            continue;
         if (gadgets.contains(metaObject)) // Part of a gadget will we serialize
             continue;
         // This checks if the enum is defined in our object heirarchy, in which case it will
@@ -791,8 +793,36 @@ void QDataStreamCodec::serializeInvokePacket(const QString &name, int call, int 
     m_packet << index;
 
     m_packet << quint32(args.size());
+    const bool v5 = m_packet.version() < QDataStream::Version::Qt_6_0;
     for (const auto &arg : args)
+    {
+      /*
+       * When a Qt6 client requests a QAbstractItemModel it sends some QList<>s
+       * but unfortunately the Qt5 server is expecting some QVector<>s.  We bodge
+       * things here to make it work.
+       *
+       * The code is copied from QVariant::save().
+       */
+      if (v5 && (arg.metaType() == QMetaType::fromType<QList<Qt::Orientation>>()))
+      {
+        // QVariant::save() writes the Type ID (1024 - Qt% User Type), then isNull, then the Type Name
+        m_packet << quint32(1024) << quint8(0) << "QVector<Qt::Orientation>";
+        const auto l = arg.toList();
+        m_packet << quint32(l.size());
+        for (const auto& v : l)
+          m_packet << v.value<Qt::Orientation>();
+      }
+      else if (v5 && (arg.metaType() == QMetaType::fromType<QList<int>>()))
+      {
+        m_packet << quint32(1024) << quint8(0) << "QVector<int>";
+        const auto l = arg.toList();
+        m_packet << quint32(l.size());
+        for (const auto& v : l)
+          m_packet << v.value<int>();
+      }
+      else
         m_packet << encodeVariant(arg);
+    }
 
     m_packet << serialId;
     m_packet << propertyIndex;
@@ -1092,11 +1122,11 @@ QDataStream &operator>>(QDataStream &stream, QAS_ &map)
     return stream;
 }
 
-DataStreamPacket::DataStreamPacket(quint16 id)
-    : QDataStream(&array, QIODevice::WriteOnly), baseAddress(0), size(0)
+DataStreamPacket::DataStreamPacket(ProtocolVersion npv, quint16 id)
+    : QDataStream(&array, QIODevice::WriteOnly), baseAddress(0), size(0), pv(npv)
 {
-    this->setVersion(QtRemoteObjects::dataStreamVersion);
-    this->setByteOrder(QDataStream::LittleEndian);
+    this->setVersion(QtRemoteObjects::dataStreamVersion(pv));
+    this->setByteOrder(QDataStream::BigEndian);
     *this << quint32(0);
     *this << id;
 }

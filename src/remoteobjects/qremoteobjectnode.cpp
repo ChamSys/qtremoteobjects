@@ -951,18 +951,37 @@ static void registerAllGadgets(QtROIoDeviceBase *connection, Gadgets &gadgets)
         registerGadgets(connection, gadgets, gadgets.constBegin().key());
 }
 
-static void deserializeEnum(QDataStream &ds, EnumData &enumData)
+static void deserializeEnum(QDataStream &ds, EnumData &enumData, ProtocolVersion v)
 {
     ds >> enumData.name;
     ds >> enumData.isFlag;
-    ds >> enumData.isScoped;
-    ds >> enumData.size;
-    ds >> enumData.keyCount;
+
+    if (v == ProtocolVersion::QtRO1_1)
+    {
+      enumData.isScoped = false;
+      enumData.size = 4;
+      {
+        QByteArray scopeName;
+        ds >> scopeName;
+      }
+      {
+        int i = 0;
+        ds >> i;
+        enumData.keyCount = i;
+      }
+    }
+    else
+    {
+      ds >> enumData.isScoped;
+      ds >> enumData.size;
+      ds >> enumData.keyCount;
+    }
+
     for (quint32 i = 0; i < enumData.keyCount; i++) {
-        EnumPair pair;
-        ds >> pair.name;
-        ds >> pair.value;
-        enumData.values.push_back(pair);
+      EnumPair pair;
+      ds >> pair.name;
+      ds >> pair.value;
+      enumData.values.push_back(pair);
     }
 }
 
@@ -996,7 +1015,7 @@ static void parseGadgets(QtROIoDeviceBase *connection, QDataStream &in)
         auto &enums = gadgets[type].enums;
         for (quint32 e = 0; e < numEnums; ++e) {
             EnumData enumData;
-            deserializeEnum(in, enumData);
+            deserializeEnum(in, enumData, connection->protocolVersion());
             enums.push_back(enumData);
         }
     }
@@ -1027,7 +1046,7 @@ QMetaObject *QRemoteObjectMetaObjectManager::addDynamicType(QtROIoDeviceBase *co
     enumsToBeAssignedMetaObject.reserve(numEnums);
     for (quint32 i = 0; i < numEnums; ++i) {
         EnumData enumData;
-        deserializeEnum(in, enumData);
+        deserializeEnum(in, enumData, connection->protocolVersion());
         auto enumBuilder = builder.addEnumerator(enumData.name);
         enumBuilder.setIsFlag(enumData.isFlag);
         enumBuilder.setIsScoped(enumData.isScoped);
@@ -1046,7 +1065,8 @@ QMetaObject *QRemoteObjectMetaObjectManager::addDynamicType(QtROIoDeviceBase *co
             qCDebug(QT_REMOTEOBJECT) << "Registering new class enum with id" << id << typeInfo->name << "size:" << typeInfo->size;
         }
     }
-    parseGadgets(connection, in);
+    if (connection->protocolVersion() != ProtocolVersion::QtRO1_1)
+      parseGadgets(connection, in);
 
     in >> numSignals;
     for (quint32 i = 0; i < numSignals; ++i) {
@@ -1405,15 +1425,22 @@ void QRemoteObjectNodePrivate::onClientRead(QObject *obj)
             break;
         }
         case QRemoteObjectPacketTypeEnum::Handshake:
-            if (rxName != QtRemoteObjects::protocolVersion) {
-                qWarning() << "*** Protocol Mismatch, closing connection ***. Got" << rxName << "expected" << QtRemoteObjects::protocolVersion;
-                setLastError(QRemoteObjectNode::ProtocolMismatch);
-                connection->close();
-            } else {
-                // TODO should have some sort of manager for the codec
-                codec.reset(new QRemoteObjectPackets::QDataStreamCodec);
-            }
-            break;
+          qROPrivDebug() << "Handshake:" << rxName;
+          if (rxName == QtRemoteObjects::protocolVersionString(ProtocolVersion::QtRO1_1)) {
+            codec.reset(new QRemoteObjectPackets::QDataStreamCodec(ProtocolVersion::QtRO1_1));
+          } else if (rxName == QtRemoteObjects::protocolVersionString(ProtocolVersion::QtRO1_3)) {
+            codec.reset(new QRemoteObjectPackets::QDataStreamCodec(ProtocolVersion::QtRO1_3));
+          } else if (rxName == QtRemoteObjects::protocolVersionString(ProtocolVersion::QtRO2_0)) {
+            codec.reset(new QRemoteObjectPackets::QDataStreamCodec(ProtocolVersion::QtRO2_0));
+          } else {
+            qWarning() << "*** Protocol Mismatch, closing connection ***. Got" << rxName
+                       << "expected" << QtRemoteObjects::protocolVersionString(ProtocolVersion::Latest);
+            setLastError(QRemoteObjectNode::ProtocolMismatch);
+            connection->close();
+          }
+          if (codec)
+            connection->d_func()->m_dataStream.setVersion(dataStreamVersion(codec->protocolVersion()));
+          break;
         case QRemoteObjectPacketTypeEnum::ObjectList:
         {
             codec->deserializeObjectListPacket(connection->d_func()->stream(), rxObjects);

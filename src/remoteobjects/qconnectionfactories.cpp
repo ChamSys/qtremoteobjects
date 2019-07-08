@@ -152,6 +152,12 @@ QSet<QString> QtROIoDeviceBase::remoteObjects() const
     return d->m_remoteObjects;
 }
 
+ProtocolVersion QtROIoDeviceBase::protocolVersion() const
+{
+  Q_D(const QtROIoDeviceBase);
+  return d->m_codec ? d->m_codec->protocolVersion() : ProtocolVersion::Latest;
+}
+
 QtROClientIoDevice::QtROClientIoDevice(QObject *parent) : QtROIoDeviceBase(*new QtROClientIoDevicePrivate, parent)
 {
 }
@@ -353,8 +359,8 @@ QtROClientFactory *QtROClientFactory::instance()
 
 QtROIoDeviceBasePrivate::QtROIoDeviceBasePrivate() : QObjectPrivate()
 {
-    m_dataStream.setVersion(dataStreamVersion);
-    m_dataStream.setByteOrder(QDataStream::LittleEndian);
+    m_dataStream.setVersion(dataStreamVersion(m_codec ? m_codec->protocolVersion() : QtRemoteObjects::ProtocolVersion::Latest));
+    m_dataStream.setByteOrder(QDataStream::BigEndian);
 }
 
 QT_END_NAMESPACE

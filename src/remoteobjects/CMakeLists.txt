@@ -20,6 +20,7 @@ qt_internal_add_module(RemoteObjects
         qremoteobjectnode.cpp qremoteobjectnode.h qremoteobjectnode_p.h
         qremoteobjectpacket.cpp qremoteobjectpacket_p.h
         qremoteobjectpendingcall.cpp qremoteobjectpendingcall.h qremoteobjectpendingcall_p.h
+        qremoteobjectprotocolversion_p.h
         qremoteobjectregistry.cpp qremoteobjectregistry.h
         qremoteobjectregistrysource.cpp qremoteobjectregistrysource_p.h
         qremoteobjectreplica.cpp qremoteobjectreplica.h qremoteobjectreplica_p.h

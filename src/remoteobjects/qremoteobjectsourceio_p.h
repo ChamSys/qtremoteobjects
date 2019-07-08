@@ -70,7 +70,7 @@ public:
     QHash<QtROIoDeviceBase*, QUrl> m_registryMapping;
     QScopedPointer<QConnectionAbstractServer> m_server;
     // TODO should have some sort of manager for the codec
-    QScopedPointer<QRemoteObjectPackets::CodecBase> m_codec{new QRemoteObjectPackets::QDataStreamCodec};
+    QScopedPointer<QRemoteObjectPackets::CodecBase> m_codec{new QRemoteObjectPackets::QDataStreamCodec(QtRemoteObjects::ProtocolVersion::Latest)};
     QString m_rxName;
     QVariantList m_rxArgs;
     QUrl m_address;

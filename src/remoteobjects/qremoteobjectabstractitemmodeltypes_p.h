@@ -30,8 +30,6 @@
 
 QT_BEGIN_NAMESPACE
 
-namespace QtPrivate {
-
 struct ModelIndex
 {
     ModelIndex() : row(-1), column(-1) {}
@@ -217,16 +215,14 @@ inline IndexList toModelIndexList(const QModelIndex &index, const QAbstractItemM
     return list;
 }
 
-} // namespace QtPrivate
-
 QT_END_NAMESPACE
 
-QT_DECL_METATYPE_EXTERN_TAGGED(QtPrivate::ModelIndex, QtPrivate__ModelIndex, /* not exported */)
-QT_DECL_METATYPE_EXTERN_TAGGED(QtPrivate::IndexList, QtPrivate__IndexList, /* not exported */)
-QT_DECL_METATYPE_EXTERN_TAGGED(QtPrivate::DataEntries, QtPrivate__DataEntries, /* not exported */)
-QT_DECL_METATYPE_EXTERN_TAGGED(QtPrivate::MetaAndDataEntries, QtPrivate__MetaAndDataEntries,
+QT_DECL_METATYPE_EXTERN_TAGGED(ModelIndex, ModelIndex, /* not exported */)
+QT_DECL_METATYPE_EXTERN_TAGGED(IndexList, IndexList, /* not exported */)
+QT_DECL_METATYPE_EXTERN_TAGGED(DataEntries, DataEntries, /* not exported */)
+QT_DECL_METATYPE_EXTERN_TAGGED(MetaAndDataEntries, MetaAndDataEntries,
                                /* not exported */)
-QT_DECL_METATYPE_EXTERN_TAGGED(QtPrivate::IndexValuePair, QtPrivate__IndexValuePair,
+QT_DECL_METATYPE_EXTERN_TAGGED(IndexValuePair, IndexValuePair,
                                /* not exported */)
 QT_DECL_METATYPE_EXTERN_TAGGED(Qt::Orientation, Qt__Orientation, /* not exported */)
 QT_DECL_METATYPE_EXTERN_TAGGED(QItemSelectionModel::SelectionFlags,

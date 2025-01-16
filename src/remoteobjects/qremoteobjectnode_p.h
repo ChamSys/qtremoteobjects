@@ -66,7 +66,7 @@ public:
 private:
     QHash<QString, QMetaObject*> dynamicTypes;
     QHash<QString, const QMetaObject*> staticTypes;
-    QHash<QMetaObject *, QList<QMetaType>> enumTypes;
+    QHash<QMetaObject *, QVector<QMetaType>> enumTypes;
 };
 
 struct ProxyReplicaInfo;

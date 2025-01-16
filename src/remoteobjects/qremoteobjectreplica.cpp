@@ -172,7 +172,7 @@ bool QConnectedReplicaImplementation::sendCommand()
     return true;
 }
 
-QList<int> QConnectedReplicaImplementation::childIndices() const
+QVector<int> QConnectedReplicaImplementation::childIndices() const
 {
     return m_childIndices;
 }

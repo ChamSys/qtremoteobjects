@@ -5,9 +5,9 @@
 
 #include <QtCore/qitemselectionmodel.h>
 
-inline QList<QModelRoleData> createModelRoleData(const QList<int> &roles)
+inline QVector<QModelRoleData> createModelRoleData(const QVector<int> &roles)
 {
-    QList<QModelRoleData> roleData;
+    QVector<QModelRoleData> roleData;
     roleData.reserve(roles.size());
     for (int role : roles)
         roleData.emplace_back(role);
@@ -28,12 +28,12 @@ inline QVariantList collectData(const QModelIndex &index, const QAbstractItemMod
     return result;
 }
 
-inline QList<int> filterRoles(const QList<int> &roles, const QList<int> &availableRoles)
+inline QVector<int> filterRoles(const QVector<int> &roles, const QVector<int> &availableRoles)
 {
     if (roles.isEmpty())
         return availableRoles;
 
-    QList<int> neededRoles;
+    QVector<int> neededRoles;
     for (int inRole : roles) {
         for (int availableRole : availableRoles)
             if (inRole == availableRole) {
@@ -44,7 +44,7 @@ inline QList<int> filterRoles(const QList<int> &roles, const QList<int> &availab
     return neededRoles;
 }
 
-QAbstractItemModelSourceAdapter::QAbstractItemModelSourceAdapter(QAbstractItemModel *obj, QItemSelectionModel *sel, const QList<int> &roles)
+QAbstractItemModelSourceAdapter::QAbstractItemModelSourceAdapter(QAbstractItemModel *obj, QItemSelectionModel *sel, const QVector<int> &roles)
     : QObject(obj),
       m_model(obj),
       m_availableRoles(roles)
@@ -70,7 +70,7 @@ void QAbstractItemModelSourceAdapter::registerTypes()
     alreadyRegistered = true;
     qRegisterMetaType<QAbstractItemModel*>();
     qRegisterMetaType<Qt::Orientation>();
-    qRegisterMetaType<QList<Qt::Orientation>>();
+    qRegisterMetaType<QVector<Qt::Orientation>>();
     qRegisterMetaType<ModelIndex>();
     qRegisterMetaType<IndexList>();
     qRegisterMetaType<DataEntries>();
@@ -78,7 +78,7 @@ void QAbstractItemModelSourceAdapter::registerTypes()
     qRegisterMetaType<QItemSelectionModel::SelectionFlags>();
     qRegisterMetaType<QSize>();
     qRegisterMetaType<QIntHash>();
-    qRegisterMetaType<QList<int>>();
+    qRegisterMetaType<QVector<int>>();
 }
 
 QItemSelectionModel* QAbstractItemModelSourceAdapter::selectionModel() const
@@ -105,7 +105,7 @@ void QAbstractItemModelSourceAdapter::replicaSetData(const IndexList &index, con
     Q_UNUSED(result)
 }
 
-DataEntries QAbstractItemModelSourceAdapter::replicaRowRequest(IndexList start, IndexList end, QList<int> roles)
+DataEntries QAbstractItemModelSourceAdapter::replicaRowRequest(IndexList start, IndexList end, QVector<int> roles)
 {
     qCDebug(QT_REMOTEOBJECT_MODELS) << "Requested rows" << "start=" << start << "end=" << end << "roles=" << roles;
 
@@ -149,7 +149,7 @@ DataEntries QAbstractItemModelSourceAdapter::replicaRowRequest(IndexList start, 
     return entries;
 }
 
-MetaAndDataEntries QAbstractItemModelSourceAdapter::replicaCacheRequest(size_t size, const QList<int> &roles)
+MetaAndDataEntries QAbstractItemModelSourceAdapter::replicaCacheRequest(size_t size, const QVector<int> &roles)
 {
     MetaAndDataEntries res;
     res.roles = roles.isEmpty() ? m_availableRoles : roles;
@@ -160,7 +160,7 @@ MetaAndDataEntries QAbstractItemModelSourceAdapter::replicaCacheRequest(size_t s
     return res;
 }
 
-QVariantList QAbstractItemModelSourceAdapter::replicaHeaderRequest(QList<Qt::Orientation> orientations, QList<int> sections, QList<int> roles)
+QVariantList QAbstractItemModelSourceAdapter::replicaHeaderRequest(QVector<Qt::Orientation> orientations, QVector<int> sections, QVector<int> roles)
 {
     qCDebug(QT_REMOTEOBJECT_MODELS) << Q_FUNC_INFO << "orientations=" << orientations << "sections=" << sections << "roles=" << roles;
     QVariantList data;
@@ -178,9 +178,9 @@ void QAbstractItemModelSourceAdapter::replicaSetCurrentIndex(IndexList index, QI
         m_selectionModel->setCurrentIndex(toQModelIndex(index, m_model), command);
 }
 
-void QAbstractItemModelSourceAdapter::sourceDataChanged(const QModelIndex & topLeft, const QModelIndex & bottomRight, const QList<int> & roles) const
+void QAbstractItemModelSourceAdapter::sourceDataChanged(const QModelIndex & topLeft, const QModelIndex & bottomRight, const QVector<int> & roles) const
 {
-    QList<int> neededRoles = filterRoles(roles, availableRoles());
+    QVector<int> neededRoles = filterRoles(roles, availableRoles());
     if (neededRoles.isEmpty()) {
         qCDebug(QT_REMOTEOBJECT_MODELS) << Q_FUNC_INFO << "Needed roles is empty!";
         return;
@@ -224,7 +224,7 @@ void QAbstractItemModelSourceAdapter::sourceCurrentChanged(const QModelIndex & c
     emit currentChanged(currentIndex, previousIndex);
 }
 
-void QAbstractItemModelSourceAdapter::sourceLayoutChanged(const QList<QPersistentModelIndex> &parents, QAbstractItemModel::LayoutChangeHint hint)
+void QAbstractItemModelSourceAdapter::sourceLayoutChanged(const QVector<QPersistentModelIndex> &parents, QAbstractItemModel::LayoutChangeHint hint)
 {
     IndexList indexes;
     for (const QPersistentModelIndex &idx : parents)
@@ -232,9 +232,9 @@ void QAbstractItemModelSourceAdapter::sourceLayoutChanged(const QList<QPersisten
     emit layoutChanged(indexes, hint);
 }
 
-QList<IndexValuePair> QAbstractItemModelSourceAdapter::fetchTree(const QModelIndex &parent, size_t &size, const QList<int> &roles)
+QVector<IndexValuePair> QAbstractItemModelSourceAdapter::fetchTree(const QModelIndex &parent, size_t &size, const QVector<int> &roles)
 {
-    QList<IndexValuePair> entries;
+    QVector<IndexValuePair> entries;
     const int rowCount = m_model->rowCount(parent);
     const int columnCount = m_model->columnCount(parent);
     if (!columnCount || !rowCount)

@@ -68,7 +68,7 @@ struct WaitForDataChanged : public WaitHelper
     {
         connect(m_model, &QAbstractItemModel::dataChanged, this,
                 [this](const QModelIndex &topLeft, const QModelIndex &bottomRight,
-                       const QList<int> &roles) {
+                       const QVector<int> &roles) {
                     Q_UNUSED(roles)
 
                     checkAndRemoveRange(topLeft, bottomRight);
@@ -97,7 +97,8 @@ struct WaitForDataChanged : public WaitHelper
 
 private:
     const QAbstractItemModel *m_model = nullptr;
-    QList<QModelIndex> m_pending;
+    QVector<QModelIndex> m_pending;
+
 };
 
 } // namespace

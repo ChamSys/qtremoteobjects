@@ -31,7 +31,7 @@ public:
     int columnCount(const QModelIndex & parent = QModelIndex()) const override;
     QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
     Qt::ItemFlags flags(const QModelIndex &index) const override;
-    QList<int> availableRoles() const;
+    QVector<int> availableRoles() const;
     QHash<int, QByteArray> roleNames() const override;
 
     bool isInitialized() const;
@@ -44,7 +44,7 @@ Q_SIGNALS:
     void initialized();
 
 private:
-    explicit QAbstractItemModelReplica(QAbstractItemModelReplicaImplementation *rep, QtRemoteObjects::InitialAction action, const QList<int> &rolesHint);
+    explicit QAbstractItemModelReplica(QAbstractItemModelReplicaImplementation *rep, QtRemoteObjects::InitialAction action, const QVector<int> &rolesHint);
     QScopedPointer<QAbstractItemModelReplicaImplementation> d;
     friend class QAbstractItemModelReplicaImplementation;
     friend class QRemoteObjectNode;

@@ -68,7 +68,7 @@ inline QDataStream& operator>>(QDataStream &stream, ObjectInfo &info)
     return stream >> info.name >> info.typeName >> info.signature;
 }
 
-using ObjectInfoList = QList<ObjectInfo>;
+typedef QVector<ObjectInfo> ObjectInfoList;
 
 enum class ObjectType : quint8 { CLASS, MODEL, GADGET };
 Q_ENUM_NS(ObjectType)

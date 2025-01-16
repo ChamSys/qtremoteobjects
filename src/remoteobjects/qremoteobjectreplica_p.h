@@ -21,9 +21,10 @@
 
 #include "qremoteobjectpacket_p.h"
 
-#include <QtCore/qcompilerdetection.h>
-#include <QtCore/qdatastream.h>
 #include <QtCore/qpointer.h>
+#include <QtCore/qvector.h>
+#include <QtCore/qdatastream.h>
+#include <QtCore/qcompilerdetection.h>
 #include <QtCore/qtimer.h>
 
 QT_BEGIN_NAMESPACE
@@ -121,7 +122,7 @@ public:
     bool isShortCircuit() const final { return false; }
     bool isInitialized() const override;
     bool waitForSource(int timeout) override;
-    QList<int> childIndices() const;
+    QVector<int> childIndices() const;
     void initialize(QVariantList &&values);
     void configurePrivate(QRemoteObjectReplica *) override;
     void requestRemoteObjectSource();
@@ -137,9 +138,9 @@ public:
 
     void setDynamicMetaObject(const QMetaObject *meta) override;
     void setDynamicProperties(QVariantList &&) override;
-    QList<QRemoteObjectReplica *> m_parentsNeedingConnect;
+    QVector<QRemoteObjectReplica *> m_parentsNeedingConnect;
     QVariantList m_propertyStorage;
-    QList<int> m_childIndices;
+    QVector<int> m_childIndices;
     QPointer<QtROIoDeviceBase> connectionToSource;
 
     // pending call data

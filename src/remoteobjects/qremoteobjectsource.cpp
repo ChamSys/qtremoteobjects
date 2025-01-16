@@ -172,7 +172,7 @@ QRemoteObjectSourceBase::QRemoteObjectSourceBase(QObject *obj, Private *d, const
 
     const auto nChildren = api->m_models.size() + api->m_subclasses.size();
     if (nChildren > 0) {
-        QList<int> roles;
+        QVector<int> roles;
         const int numProperties = api->propertyCount();
         int modelIndex = 0, subclassIndex = 0;
         for (int i = 0; i < numProperties; ++i) {
@@ -597,7 +597,7 @@ DynamicApiMap::DynamicApiMap(QObject *object, const QMetaObject *metaObject, con
     m_objectSignature = QtPrivate::qtro_classinfo_signature(metaObject);
 }
 
-QByteArrayList DynamicApiMap::signalParameterNames(int index) const
+QVector<QByteArray> DynamicApiMap::signalParameterNames(int index) const
 {
     const int objectIndex = m_signals.at(index);
     checkCache(objectIndex);
@@ -636,7 +636,7 @@ const QByteArray DynamicApiMap::typeName(int index) const
     return m_cachedMetamethod.typeName();
 }
 
-QByteArrayList DynamicApiMap::methodParameterNames(int index) const
+QVector<QByteArray> DynamicApiMap::methodParameterNames(int index) const
 {
     const int objectIndex = m_methods.at(index);
     checkCache(objectIndex);

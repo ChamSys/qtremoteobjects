@@ -351,7 +351,7 @@ void QDataStreamCodec::serializeProperties(const QRemoteObjectSourceBase *source
 
 bool deserializeQVariantList(QDataStream &s, QVariantList &l)
 {
-    // note: optimized version of: QDataStream operator>>(QDataStream& s, QList<T>& l)
+    // note: optimized version of: QDataStream operator>>(QDataStream& s, QVector<T>& l)
     quint32 c;
     s >> c;
 
@@ -1139,7 +1139,7 @@ void CodecBase::send(const QSet<QtROIoDeviceBase *> &connections)
     reset();
 }
 
-void CodecBase::send(const QList<QtROIoDeviceBase *> &connections)
+void CodecBase::send(const QVector<QtROIoDeviceBase *> &connections)
 {
     const auto bytearray = getPayload();
     for (auto conn : connections)

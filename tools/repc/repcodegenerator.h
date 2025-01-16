@@ -10,6 +10,7 @@
 #include <QSet>
 #include <QString>
 #include <QTextStream>
+#include <QVector>
 
 QT_BEGIN_NAMESPACE
 
@@ -39,7 +40,7 @@ private:
     void generateSimpleSetter(const ASTProperty &property, bool generateOverride = true);
     void generatePOD(const POD &pod);
     void generateEnumGadget(const ASTEnum &en, const QString &className);
-    void generateDeclarationsForEnums(const QList<ASTEnum> &enums, bool generateQENUM=true);
+    void generateDeclarationsForEnums(const QVector<ASTEnum> &enums, bool generateQENUM=true);
     QString formatQPropertyDeclarations(const POD &pod);
     QString formatConstructors(const POD &pod);
     QString formatPropertyGettersAndSetters(const POD &pod);

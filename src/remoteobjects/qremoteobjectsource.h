@@ -129,13 +129,13 @@ public:
     virtual int signalParameterCount(int index) const = 0;
     virtual int signalParameterType(int sigIndex, int paramIndex) const = 0;
     virtual const QByteArray signalSignature(int index) const = 0;
-    virtual QByteArrayList signalParameterNames(int index) const = 0;
+    virtual QVector<QByteArray> signalParameterNames(int index) const = 0;
     virtual int methodParameterCount(int index) const = 0;
     virtual int methodParameterType(int methodIndex, int paramIndex) const = 0;
     virtual const QByteArray methodSignature(int index) const = 0;
     virtual QMetaMethod::MethodType methodType(int index) const = 0;
     virtual const QByteArray typeName(int index) const = 0;
-    virtual QByteArrayList methodParameterNames(int index) const = 0;
+    virtual QVector<QByteArray> methodParameterNames(int index) const = 0;
     virtual int propertyIndexFromSignal(int index) const = 0;
     virtual int propertyRawIndexFromSignal(int index) const = 0;
     virtual QByteArray objectSignature() const = 0;
@@ -143,8 +143,8 @@ public:
     virtual bool isAdapterSignal(int) const { return false; }
     virtual bool isAdapterMethod(int) const { return false; }
     virtual bool isAdapterProperty(int) const { return false; }
-    QList<ModelInfo> m_models;
-    QList<SourceApiMap *> m_subclasses;
+    QVector<ModelInfo> m_models;
+    QVector<SourceApiMap *> m_subclasses;
 };
 
 QT_END_NAMESPACE

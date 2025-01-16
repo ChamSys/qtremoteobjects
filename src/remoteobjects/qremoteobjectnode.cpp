@@ -24,13 +24,13 @@ QT_BEGIN_NAMESPACE
 using namespace QtRemoteObjects;
 using namespace QRemoteObjectStringLiterals;
 
-using GadgetType = QVariantList;
+using GadgetType = QVector<QVariant>;
 
 struct ManagedGadgetTypeEntry
 {
     GadgetType gadgetType;
     QMetaType gadgetMetaType;
-    QList<QMetaType> enumMetaTypes;
+    QVector<QMetaType> enumMetaTypes;
     std::shared_ptr<QMetaObject> metaObject;
 
     void unregisterMetaTypes()
@@ -759,7 +759,7 @@ struct EnumData {
     QByteArray name;
     bool isFlag, isScoped;
     quint32 keyCount, size;
-    QList<EnumPair> values;
+    QVector<EnumPair> values;
 };
 
 struct GadgetProperty {
@@ -768,8 +768,8 @@ struct GadgetProperty {
 };
 
 struct GadgetData {
-    QList<GadgetProperty> properties;
-    QList<EnumData> enums;
+    QVector<GadgetProperty> properties;
+    QVector<EnumData> enums;
 };
 
 static const char *strDup(const QByteArray &s)
@@ -869,7 +869,7 @@ static int registerGadgets(QtROIoDeviceBase *connection, Gadgets &gadgets, QByte
         dynamicProperty.setWritable(true);
         dynamicProperty.setReadable(true);
     }
-    QList<TypeInfo *> enumsToBeAssignedMetaObject;
+    QVector<TypeInfo *> enumsToBeAssignedMetaObject;
     enumsToBeAssignedMetaObject.reserve(gadget.enums.size());
     for (const auto &enumData: gadget.enums) {
         auto enumBuilder = gadgetBuilder.addEnumerator(enumData.name);
@@ -1042,7 +1042,7 @@ QMetaObject *QRemoteObjectMetaObjectManager::addDynamicType(QtROIoDeviceBase *co
     builder.setClassName(type);
 
     in >> numEnums;
-    QList<quint32> enumSizes(numEnums);
+    QVector<quint32> enumSizes(numEnums);
     enumsToBeAssignedMetaObject.reserve(numEnums);
     for (quint32 i = 0; i < numEnums; ++i) {
         EnumData enumData;
@@ -1071,7 +1071,7 @@ QMetaObject *QRemoteObjectMetaObjectManager::addDynamicType(QtROIoDeviceBase *co
     in >> numSignals;
     for (quint32 i = 0; i < numSignals; ++i) {
         QByteArray signature;
-        QByteArrayList paramNames;
+        QVector<QByteArray> paramNames;
         in >> signature;
         in >> paramNames;
         auto mmb = builder.addSignal(signature);
@@ -1081,7 +1081,7 @@ QMetaObject *QRemoteObjectMetaObjectManager::addDynamicType(QtROIoDeviceBase *co
     in >> numMethods;
     for (quint32 i = 0; i < numMethods; ++i) {
         QByteArray signature, returnType;
-        QByteArrayList paramNames;
+        QVector<QByteArray> paramNames;
         in >> signature;
         in >> returnType;
         in >> paramNames;
@@ -2509,13 +2509,13 @@ bool QRemoteObjectHostBase::enableRemoting(QObject *object, const QString &name)
 
     \sa disableRemoting()
  */
-bool QRemoteObjectHostBase::enableRemoting(QAbstractItemModel *model, const QString &name, const QList<int> roles, QItemSelectionModel *selectionModel)
+bool QRemoteObjectHostBase::enableRemoting(QAbstractItemModel *model, const QString &name, const QVector<int> roles, QItemSelectionModel *selectionModel)
 {
     //This looks complicated, but hopefully there is a way to have an adapter be a template
     //parameter and this makes sure that is supported.
     QObject *adapter = QAbstractItemModelSourceAdapter::staticMetaObject.newInstance(Q_ARG(QAbstractItemModel*, model),
                                                                                      Q_ARG(QItemSelectionModel*, selectionModel),
-                                                                                     Q_ARG(QList<int>, roles));
+                                                                                     Q_ARG(QVector<int>, roles));
     QAbstractItemAdapterSourceAPI<QAbstractItemModel, QAbstractItemModelSourceAdapter> *api =
         new QAbstractItemAdapterSourceAPI<QAbstractItemModel, QAbstractItemModelSourceAdapter>(name);
     if (!this->objectName().isEmpty())
@@ -2648,7 +2648,7 @@ void QRemoteObjectHostBase::addHostSideConnection(QIODevice *ioDevice)
 
     The returned model will be empty until it is initialized with the \l Source.
 */
-QAbstractItemModelReplica *QRemoteObjectNode::acquireModel(const QString &name, QtRemoteObjects::InitialAction action, const QList<int> &rolesHint)
+QAbstractItemModelReplica *QRemoteObjectNode::acquireModel(const QString &name, QtRemoteObjects::InitialAction action, const QVector<int> &rolesHint)
 {
     QAbstractItemModelReplicaImplementation *rep = acquire<QAbstractItemModelReplicaImplementation>(name);
     return new QAbstractItemModelReplica(rep, action, rolesHint);
@@ -2769,7 +2769,7 @@ void ProxyInfo::proxyObject(const QRemoteObjectSourceLocation &entry, ProxyDirec
             QAbstractItemModelReplica *rep = proxyNode->acquireModel(name);
             proxiedReplicas.insert(name, new ProxyReplicaInfo{rep, direction});
             connect(rep, &QAbstractItemModelReplica::initialized, this,
-                    [rep, name, this]() { this->parentNode->enableRemoting(rep, name, QList<int>()); });
+                    [rep, name, this]() { this->parentNode->enableRemoting(rep, name, QVector<int>()); });
         } else {
             QRemoteObjectDynamicReplica *rep = proxyNode->acquireDynamic(name);
             proxiedReplicas.insert(name, new ProxyReplicaInfo{rep, direction});
@@ -2797,7 +2797,7 @@ void ProxyInfo::proxyObject(const QRemoteObjectSourceLocation &entry, ProxyDirec
             {
                 QRemoteObjectHostBase *host = qobject_cast<QRemoteObjectHostBase *>(this->proxyNode);
                 Q_ASSERT(host);
-                host->enableRemoting(rep, name, QList<int>());
+                host->enableRemoting(rep, name, QVector<int>());
             });
         } else {
             QRemoteObjectDynamicReplica *rep = this->parentNode->acquireDynamic(name);

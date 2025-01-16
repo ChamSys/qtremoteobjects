@@ -30,15 +30,15 @@ class QAbstractItemModelSourceAdapter : public QObject
 {
     Q_OBJECT
 public:
-    Q_INVOKABLE explicit QAbstractItemModelSourceAdapter(QAbstractItemModel *object, QItemSelectionModel *sel, const QList<int> &roles = QList<int>());
-    Q_PROPERTY(QList<int> availableRoles READ availableRoles WRITE setAvailableRoles NOTIFY availableRolesChanged)
+    Q_INVOKABLE explicit QAbstractItemModelSourceAdapter(QAbstractItemModel *object, QItemSelectionModel *sel, const QVector<int> &roles = QVector<int>());
+    Q_PROPERTY(QVector<int> availableRoles READ availableRoles WRITE setAvailableRoles NOTIFY availableRolesChanged)
     Q_PROPERTY(QIntHash roleNames READ roleNames)
     static void registerTypes();
     QItemSelectionModel* selectionModel() const;
 
 public Q_SLOTS:
-    QList<int> availableRoles() const { return m_availableRoles; }
-    void setAvailableRoles(QList<int> availableRoles)
+    QVector<int> availableRoles() const { return m_availableRoles; }
+    void setAvailableRoles(QVector<int> availableRoles)
     {
         if (availableRoles != m_availableRoles)
         {
@@ -50,22 +50,22 @@ public Q_SLOTS:
     QIntHash roleNames() const {return m_model->roleNames();}
 
     QSize replicaSizeRequest(IndexList parentList);
-    DataEntries replicaRowRequest(IndexList start, IndexList end, QList<int> roles);
-    QVariantList replicaHeaderRequest(QList<Qt::Orientation> orientations, QList<int> sections, QList<int> roles);
+    DataEntries replicaRowRequest(IndexList start, IndexList end, QVector<int> roles);
+    QVariantList replicaHeaderRequest(QVector<Qt::Orientation> orientations, QVector<int> sections, QVector<int> roles);
     void replicaSetCurrentIndex(IndexList index, QItemSelectionModel::SelectionFlags command);
     void replicaSetData(const IndexList &index, const QVariant &value, int role);
-    MetaAndDataEntries replicaCacheRequest(size_t size, const QList<int> &roles);
+    MetaAndDataEntries replicaCacheRequest(size_t size, const QVector<int> &roles);
 
-    void sourceDataChanged(const QModelIndex & topLeft, const QModelIndex & bottomRight, const QList<int> & roles = QList<int> ()) const;
+    void sourceDataChanged(const QModelIndex & topLeft, const QModelIndex & bottomRight, const QVector<int> & roles = QVector<int> ()) const;
     void sourceRowsInserted(const QModelIndex & parent, int start, int end);
     void sourceColumnsInserted(const QModelIndex & parent, int start, int end);
     void sourceRowsRemoved(const QModelIndex & parent, int start, int end);
     void sourceRowsMoved(const QModelIndex & sourceParent, int sourceRow, int count, const QModelIndex & destinationParent, int destinationChild) const;
     void sourceCurrentChanged(const QModelIndex & current, const QModelIndex & previous);
-    void sourceLayoutChanged(const QList<QPersistentModelIndex> &parents, QAbstractItemModel::LayoutChangeHint hint);
+    void sourceLayoutChanged(const QVector<QPersistentModelIndex> &parents, QAbstractItemModel::LayoutChangeHint hint);
 Q_SIGNALS:
     void availableRolesChanged();
-    void dataChanged(IndexList topLeft, IndexList bottomRight, QList<int> roles) const;
+    void dataChanged(IndexList topLeft, IndexList bottomRight, QVector<int> roles) const;
     void rowsInserted(IndexList parent, int start, int end) const;
     void rowsRemoved(IndexList parent, int start, int end) const;
     void rowsMoved(IndexList sourceParent, int sourceRow, int count, IndexList destinationParent, int destinationChild) const;
@@ -75,11 +75,11 @@ Q_SIGNALS:
 
 private:
     QAbstractItemModelSourceAdapter();
-    QList<IndexValuePair> fetchTree(const QModelIndex &parent, size_t &size, const QList<int> &roles);
+    QVector<IndexValuePair> fetchTree(const QModelIndex &parent, size_t &size, const QVector<int> &roles);
 
     QAbstractItemModel *m_model;
     QItemSelectionModel *m_selectionModel;
-    QList<int> m_availableRoles;
+    QVector<int> m_availableRoles;
 };
 
 template <class ObjectType, class AdapterType>
@@ -92,11 +92,11 @@ struct QAbstractItemAdapterSourceAPI : public SourceApiMap
         , m_name(name)
     {
         m_properties[0] = 2;
-        m_properties[1] = QtPrivate::qtro_property_index<AdapterType>(&AdapterType::availableRoles, static_cast<QList<int> (QObject::*)()>(nullptr),"availableRoles");
+        m_properties[1] = QtPrivate::qtro_property_index<AdapterType>(&AdapterType::availableRoles, static_cast<QVector<int> (QObject::*)()>(nullptr),"availableRoles");
         m_properties[2] = QtPrivate::qtro_property_index<AdapterType>(&AdapterType::roleNames, static_cast<QIntHash (QObject::*)()>(nullptr),"roleNames");
         m_signals[0] = 10;
         m_signals[1] = QtPrivate::qtro_signal_index<AdapterType>(&AdapterType::availableRolesChanged, static_cast<void (QObject::*)()>(nullptr),m_signalArgCount+0,&m_signalArgTypes[0]);
-        m_signals[2] = QtPrivate::qtro_signal_index<AdapterType>(&AdapterType::dataChanged, static_cast<void (QObject::*)(IndexList,IndexList,QList<int>)>(nullptr),m_signalArgCount+1,&m_signalArgTypes[1]);
+        m_signals[2] = QtPrivate::qtro_signal_index<AdapterType>(&AdapterType::dataChanged, static_cast<void (QObject::*)(IndexList,IndexList,QVector<int>)>(nullptr),m_signalArgCount+1,&m_signalArgTypes[1]);
         m_signals[3] = QtPrivate::qtro_signal_index<AdapterType>(&AdapterType::rowsInserted, static_cast<void (QObject::*)(IndexList,int,int)>(nullptr),m_signalArgCount+2,&m_signalArgTypes[2]);
         m_signals[4] = QtPrivate::qtro_signal_index<AdapterType>(&AdapterType::rowsRemoved, static_cast<void (QObject::*)(IndexList,int,int)>(nullptr),m_signalArgCount+3,&m_signalArgTypes[3]);
         m_signals[5] = QtPrivate::qtro_signal_index<AdapterType>(&AdapterType::rowsMoved, static_cast<void (QObject::*)(IndexList,int,int,IndexList,int)>(nullptr),m_signalArgCount+4,&m_signalArgTypes[4]);
@@ -107,11 +107,11 @@ struct QAbstractItemAdapterSourceAPI : public SourceApiMap
         m_signals[10] = QtPrivate::qtro_signal_index<AdapterType>(&AdapterType::layoutChanged, static_cast<void (QObject::*)(IndexList,QAbstractItemModel::LayoutChangeHint)>(nullptr),m_signalArgCount+9,&m_signalArgTypes[9]);
         m_methods[0] = 6;
         m_methods[1] = QtPrivate::qtro_method_index<AdapterType>(&AdapterType::replicaSizeRequest, static_cast<void (QObject::*)(IndexList)>(nullptr),"replicaSizeRequest(IndexList)",m_methodArgCount+0,&m_methodArgTypes[0]);
-        m_methods[2] = QtPrivate::qtro_method_index<AdapterType>(&AdapterType::replicaRowRequest, static_cast<void (QObject::*)(IndexList,IndexList,QList<int>)>(nullptr),"replicaRowRequest(IndexList,IndexList,QList<int>)",m_methodArgCount+1,&m_methodArgTypes[1]);
-        m_methods[3] = QtPrivate::qtro_method_index<AdapterType>(&AdapterType::replicaHeaderRequest, static_cast<void (QObject::*)(QList<Qt::Orientation>,QList<int>,QList<int>)>(nullptr),"replicaHeaderRequest(QList<Qt::Orientation>,QList<int>,QList<int>)",m_methodArgCount+2,&m_methodArgTypes[2]);
+        m_methods[2] = QtPrivate::qtro_method_index<AdapterType>(&AdapterType::replicaRowRequest, static_cast<void (QObject::*)(IndexList,IndexList,QVector<int>)>(nullptr),"replicaRowRequest(IndexList,IndexList,QVector<int>)",m_methodArgCount+1,&m_methodArgTypes[1]);
+        m_methods[3] = QtPrivate::qtro_method_index<AdapterType>(&AdapterType::replicaHeaderRequest, static_cast<void (QObject::*)(QVector<Qt::Orientation>,QVector<int>,QVector<int>)>(nullptr),"replicaHeaderRequest(QVector<Qt::Orientation>,QVector<int>,QVector<int>)",m_methodArgCount+2,&m_methodArgTypes[2]);
         m_methods[4] = QtPrivate::qtro_method_index<AdapterType>(&AdapterType::replicaSetCurrentIndex, static_cast<void (QObject::*)(IndexList,QItemSelectionModel::SelectionFlags)>(nullptr),"replicaSetCurrentIndex(IndexList,QItemSelectionModel::SelectionFlags)",m_methodArgCount+3,&m_methodArgTypes[3]);
         m_methods[5] = QtPrivate::qtro_method_index<AdapterType>(&AdapterType::replicaSetData, static_cast<void (QObject::*)(IndexList,QVariant,int)>(nullptr),"replicaSetData(IndexList,QVariant,int)",m_methodArgCount+4,&m_methodArgTypes[4]);
-        m_methods[6] = QtPrivate::qtro_method_index<AdapterType>(&AdapterType::replicaCacheRequest, static_cast<void (QObject::*)(size_t,QList<int>)>(nullptr),"replicaCacheRequest(size_t,QList<int>)",m_methodArgCount+5,&m_methodArgTypes[5]);
+        m_methods[6] = QtPrivate::qtro_method_index<AdapterType>(&AdapterType::replicaCacheRequest, static_cast<void (QObject::*)(size_t,QVector<int>)>(nullptr),"replicaCacheRequest(size_t,QVector<int>)",m_methodArgCount+5,&m_methodArgTypes[5]);
     }
 
     QString name() const override { return m_name; }
@@ -146,9 +146,9 @@ struct QAbstractItemAdapterSourceAPI : public SourceApiMap
     int signalParameterType(int sigIndex, int paramIndex) const override { return m_signalArgTypes[sigIndex][paramIndex]; }
     int methodParameterCount(int index) const override { return m_methodArgCount[index]; }
     int methodParameterType(int methodIndex, int paramIndex) const override { return m_methodArgTypes[methodIndex][paramIndex]; }
-    QByteArrayList signalParameterNames(int index) const override
+    QVector<QByteArray> signalParameterNames(int index) const override
     {
-        QByteArrayList res;
+        QVector<QByteArray> res;
         int count = signalParameterCount(index);
         while (count--)
             res << QByteArray{};
@@ -172,7 +172,7 @@ struct QAbstractItemAdapterSourceAPI : public SourceApiMap
     {
         switch (index) {
         case 0: return QByteArrayLiteral("availableRolesChanged()");
-        case 1: return QByteArrayLiteral("dataChanged(IndexList,IndexList,QList<int>)");
+        case 1: return QByteArrayLiteral("dataChanged(IndexList,IndexList,QVector<int>)");
         case 2: return QByteArrayLiteral("rowsInserted(IndexList,int,int)");
         case 3: return QByteArrayLiteral("rowsRemoved(IndexList,int,int)");
         case 4: return QByteArrayLiteral("rowsMoved(IndexList,int,int,IndexList,int)");
@@ -188,11 +188,11 @@ struct QAbstractItemAdapterSourceAPI : public SourceApiMap
     {
         switch (index) {
         case 0: return QByteArrayLiteral("replicaSizeRequest(IndexList)");
-        case 1: return QByteArrayLiteral("replicaRowRequest(IndexList,IndexList,QList<int>)");
-        case 2: return QByteArrayLiteral("replicaHeaderRequest(QList<Qt::Orientation>,QList<int>,QList<int>)");
+        case 1: return QByteArrayLiteral("replicaRowRequest(IndexList,IndexList,QVector<int>)");
+        case 2: return QByteArrayLiteral("replicaHeaderRequest(QVector<Qt::Orientation>,QVector<int>,QVector<int>)");
         case 3: return QByteArrayLiteral("replicaSetCurrentIndex(IndexList,QItemSelectionModel::SelectionFlags)");
         case 4: return QByteArrayLiteral("replicaSetData(IndexList,QVariant,int)");
-        case 5: return QByteArrayLiteral("replicaCacheRequest(size_t,QList<int>)");
+        case 5: return QByteArrayLiteral("replicaCacheRequest(size_t,QVector<int>)");
         }
         return QByteArrayLiteral("");
     }
@@ -212,9 +212,9 @@ struct QAbstractItemAdapterSourceAPI : public SourceApiMap
         return QByteArrayLiteral("");
     }
 
-    QByteArrayList methodParameterNames(int index) const override
+    QVector<QByteArray> methodParameterNames(int index) const override
     {
-        QByteArrayList res;
+        QVector<QByteArray> res;
         int count = methodParameterCount(index);
         while (count--)
             res << QByteArray{};

@@ -233,7 +233,7 @@ void BenchmarksTest::benchModelLinearAccess()
         connect(model.data(), &QAbstractItemModelReplica::dataChanged,
                 this, [&model, &loop, &dataToWait](const QModelIndex &topLeft,
                                                    const QModelIndex &bottomRight,
-                                                   const QList<int> &roles) {
+                                                   const QVector<int> &roles) {
             for (int row = topLeft.row(); row <= bottomRight.row(); ++row) {
                 // we're assuming that the view will try use the sent data,
                 // therefore we're not optimizing the code
@@ -310,7 +310,7 @@ void BenchmarksTest::benchModelRandomAccess()
         connect(model.data(), &QAbstractItemModelReplica::dataChanged, this,
                 [&model, &loop, &dataToWait](const QModelIndex &topLeft,
                                              const QModelIndex &bottomRight,
-                                             const QList<int> &roles) {
+                                             const QVector<int> &roles) {
             for (int row = topLeft.row(); row <= bottomRight.row(); ++row) {
                 // we're assuming that the view will try use the sent data,
                 // therefore we're not optimizing the code

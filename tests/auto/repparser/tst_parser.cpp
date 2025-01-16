@@ -105,8 +105,8 @@ void tst_Parser::testProperties_data()
     QTest::newRow("defaultWithValueWhitespaces") << "PROP(  int foo  = 1 )" << "int" << "foo" << "1" << ASTProperty::ReadPush << false;
     QTest::newRow("readonlyWithValueWhitespaces") << "PROP(  int foo = 1 READONLY  )" << "int" << "foo" << "1" << ASTProperty::ReadOnly << false;
     QTest::newRow("constantWithValueWhitespaces") << "PROP(  int foo = 1 CONSTANT )" << "int" << "foo" << "1" << ASTProperty::Constant << false;
-    QTest::newRow("templatetype") << "PROP(QList<int> bar)" << "QList<int>" << "bar" << QString() << ASTProperty::ReadPush << false;
-    QTest::newRow("nested templatetype") << "PROP(QMap<int, QList<int>> bar)" << "QMap<int, QList<int>>" << "bar" << QString() << ASTProperty::ReadPush << false;
+    QTest::newRow("templatetype") << "PROP(QVector<int> bar)" << "QVector<int>" << "bar" << QString() << ASTProperty::ReadPush << false;
+    QTest::newRow("nested templatetype") << "PROP(QMap<int, QVector<int> > bar)" << "QMap<int, QVector<int> >" << "bar" << QString() << ASTProperty::ReadPush << false;
     QTest::newRow("non-int default value") << "PROP(double foo=1.1 CONSTANT)" << "double" << "foo" << "1.1" << ASTProperty::Constant << false;
     QTest::newRow("tab") << "PROP(double\tfoo)" << "double" << "foo" << "" << ASTProperty::ReadPush << false;
     QTest::newRow("two tabs") << "PROP(double\t\tfoo)" << "double" << "foo" << "" << ASTProperty::ReadPush << false;
@@ -148,7 +148,7 @@ void tst_Parser::testProperties()
     QCOMPARE(ast.classes.size(), 1);
 
     const ASTClass astClass = ast.classes.first();
-    const QList<ASTProperty> properties = astClass.properties;
+    const QVector<ASTProperty> properties = astClass.properties;
     QCOMPARE(properties.size(), 1);
 
     const ASTProperty property = properties.first();
@@ -206,7 +206,7 @@ void tst_Parser::testSlots()
     QCOMPARE(ast.classes.size(), 1);
 
     const ASTClass astClass = ast.classes.first();
-    const QList<ASTFunction> slotsList = astClass.slotsList;
+    const QVector<ASTFunction> slotsList = astClass.slotsList;
     QCOMPARE(slotsList.size(), 1);
     ASTFunction slot = slotsList.first();
     QCOMPARE(QString("%1 %2(%3)").arg(slot.returnType).arg(slot.name).arg(slot.paramsAsString()), expectedSlot);
@@ -249,7 +249,7 @@ void tst_Parser::testSignals()
     QCOMPARE(ast.classes.size(), 1);
 
     const ASTClass astClass = ast.classes.first();
-    const QList<ASTFunction> signalsList = astClass.signalsList;
+    const QVector<ASTFunction> signalsList = astClass.signalsList;
     ASTFunction signal = signalsList.first();
     QCOMPARE(QString("%1(%2)").arg(signal.name).arg(signal.paramsAsString()), expectedSignal);
 }
@@ -301,7 +301,7 @@ void tst_Parser::testPods()
     QCOMPARE(ast.pods.size(), 1);
     const POD pods = ast.pods.first();
     QVERIFY(pods.compilerAttribute.isEmpty());
-    const QList<PODAttribute> podsList = pods.attributes;
+    const QVector<PODAttribute> podsList = pods.attributes;
     const QStringList typeList = expectedtypes.split(QLatin1Char(';'));
     const QStringList variableList = expectedvariables.split(QLatin1Char(';'));
     QVERIFY(typeList.size() == variableList.size());
@@ -464,7 +464,7 @@ void tst_Parser::testEnums()
     }
     QVERIFY(enums.isScoped == false);
     QVERIFY(enums.type.isEmpty());
-    const QList<ASTEnumParam> paramList = enums.params;
+    const QVector<ASTEnumParam> paramList = enums.params;
     const QStringList nameList = expectednames.split(QLatin1Char(';'));
     QVERIFY(nameList.size() == expectedvalues.size());
     QVERIFY(paramList.size() == expectedvalues.size());
@@ -566,16 +566,16 @@ void tst_Parser::testModels_data()
 {
     QTest::addColumn<QString>("modelDeclaration");
     QTest::addColumn<QString>("expectedModel");
-    QTest::addColumn<QList<ASTModelRole>>("expectedRoles");
-    QTest::newRow("basicmodel") << "MODEL test(display)" << "test" << QList<ASTModelRole>({{"display"}});
-    QTest::newRow("basicmodelsemicolon") << "MODEL test(display);" << "test" << QList<ASTModelRole>({{"display"}});
+    QTest::addColumn<QVector<ASTModelRole>>("expectedRoles");
+    QTest::newRow("basicmodel") << "MODEL test(display)" << "test" << QVector<ASTModelRole>({{"display"}});
+    QTest::newRow("basicmodelsemicolon") << "MODEL test(display);" << "test" << QVector<ASTModelRole>({{"display"}});
 }
 
 void tst_Parser::testModels()
 {
     QFETCH(QString, modelDeclaration);
     QFETCH(QString, expectedModel);
-    QFETCH(QList<ASTModelRole>, expectedRoles);
+    QFETCH(QVector<ASTModelRole>, expectedRoles);
 
     QTemporaryFile file;
     file.open();

@@ -146,7 +146,7 @@ void compareData(const QAbstractItemModel *sourceModel, const QAbstractItemModel
 }
 
 void compareIndex(const QModelIndex &sourceIndex, const QModelIndex &replicaIndex,
-                  const QList<int> &roles)
+                  const QVector<int> &roles)
 {
     QVERIFY(sourceIndex.isValid());
     QVERIFY(replicaIndex.isValid());
@@ -192,7 +192,7 @@ void compareTreeData(const QAbstractItemModel *sourceModel, const QAbstractItemM
     }
 }
 
-void compareTreeData(const QAbstractItemModel *sourceModel, const QAbstractItemModel *replica, const QList<int> &roles)
+void compareTreeData(const QAbstractItemModel *sourceModel, const QAbstractItemModel *replica, const QVector<int> &roles)
 {
     QVERIFY(sourceModel);
     QVERIFY(replica);
@@ -255,7 +255,7 @@ public:
         m_list.clear();
     }
 private:
-    QList<QPair<QVariant, QVariant>> m_list;
+    QVector<QPair<QVariant, QVariant> > m_list;
 };
 
 QList<QStandardItem*> addChild(int numChilds, int nestingLevel)
@@ -311,14 +311,14 @@ private:
     QHash<QPersistentModelIndex, QList<int>> m_pending;
     QSet<QPersistentModelIndex> m_waitForInsertion;
 
-    void addData(const QModelIndex &index, const QList<int> &roles)
+    void addData(const QModelIndex &index, const QVector<int> &roles)
     {
         for (int role : roles) {
             const bool cached = m_replica->hasData(index, role);
             if (cached)
                 continue;
             if (!m_pending.contains(index))
-                m_pending[index] = QList<int>() << role;
+                m_pending[index] = QVector<int>() << role;
             else {
                 if (!m_pending[index].contains(role))
                     m_pending[index].append(role);
@@ -326,7 +326,7 @@ private:
         }
     }
 
-    void addIndex(const QModelIndex &parent, const QList<int> &roles)
+    void addIndex(const QModelIndex &parent, const QVector<int> &roles)
     {
         if (parent.isValid())
             addData(parent, roles);
@@ -350,9 +350,9 @@ private:
             finish();
             return;
         }
-        QHash<QPersistentModelIndex, QList<int>> pending(m_pending);
+        QHash<QPersistentModelIndex, QVector<int> > pending(m_pending);
         pending.detach();
-        auto it(pending.constBegin()), end(pending.constEnd());
+        QHash<QPersistentModelIndex, QVector<int> >::ConstIterator it(pending.constBegin()), end(pending.constEnd());
         for (; it != end; ++it) {
             for (int role : it.value()) {
                 QVariant v = m_replica->data(it.key(), role);
@@ -363,7 +363,7 @@ private:
 
     void rowsInserted(const QModelIndex &parent, int first, int last)
     {
-        static QList<int> rolesV;
+        static QVector<int> rolesV;
         if (rolesV.isEmpty())
             rolesV << Qt::DisplayRole << Qt::BackgroundRole;
         m_waitForInsertion.remove(parent);
@@ -388,7 +388,7 @@ private:
             fetch();
     }
 
-    void dataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight, const QList<int> &roles = {})
+    void dataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight, const QVector<int> &roles = QVector<int>())
     {
         Q_ASSERT(topLeft.isValid());
         Q_ASSERT(bottomRight.isValid());
@@ -399,12 +399,12 @@ private:
             for (int j = topLeft.column(); j <= bottomRight.column(); ++j) {
                 const QModelIndex index = m_replica->index(i, j, parent);
                 Q_ASSERT(index.isValid());
-                auto it = m_pending.find(index);
+                QHash<QPersistentModelIndex, QVector<int> >::Iterator it = m_pending.find(index);
                 if (it == m_pending.end())
                     continue;
 
 #if 0
-                QList<int> itroles = it.value();
+                QVector<int> itroles = it.value();
                 itroles.detach();
                 if (roles.isEmpty()) {
                     itroles.clear();
@@ -544,9 +544,9 @@ void TestModelView::setup_models(QRemoteObjectHost &basicServer, QRemoteObjectNo
     static const QString url = QStringLiteral("tcp://127.0.0.1:%1");
 
     // QStandardItem::flags are stored as data with Qt::UserRole - 1
-    static const QList<int> sourceModelRoles( {Qt::DisplayRole, Qt::BackgroundRole, (Qt::UserRole - 1)} );
+    static const QVector<int> sourceModelRoles( {Qt::DisplayRole, Qt::BackgroundRole, (Qt::UserRole - 1)} );
 
-    static const QList<int> listModelRoles( {Qt::UserRole, Qt::UserRole+1} );
+    static const QVector<int> listModelRoles( {Qt::UserRole, Qt::UserRole+1} );
 
     //Setup registry
     //Registry needs to be created first until we get the retry mechanism implemented
@@ -568,7 +568,7 @@ void TestModelView::setup_models(QRemoteObjectHost &basicServer, QRemoteObjectNo
 void TestModelView::testEmptyModel()
 {
     _SETUP_TEST_
-    QList<int> roles = QList<int>() << Qt::DisplayRole << Qt::BackgroundRole;
+    QVector<int> roles = QVector<int>() << Qt::DisplayRole << Qt::BackgroundRole;
     QStandardItemModel emptyModel;
     basicServer.enableRemoting(&emptyModel, "emptyModel", roles);
 
@@ -757,7 +757,7 @@ void TestModelView::testDataInsertion()
 
     const int insertedRowsCount = 9;
     RowsWatcher watcher(model.data(), insertedRowsCount);
-    QList<QModelIndex> pending;
+    QVector<QModelIndex> pending;
 
     m_sourceModel.insertRows(2, insertedRowsCount);
 
@@ -789,7 +789,7 @@ void TestModelView::testDataInsertionTree()
     const int insertedChildRowsCount = 4;
     RowsWatcher watcher(model.data(), insertedRowsCount + insertedChildRowsCount);
 
-    QList<QModelIndex> pending;
+    QVector<QModelIndex> pending;
 
     for (int i = 0; i < insertedRowsCount; ++i) {
         watcher.scheduleRowsToWatch(QModelIndex(), 2 + i, 2 + i);
@@ -858,7 +858,7 @@ void TestModelView::testDataRemoval()
 
     // change one row to check for inconsistencies
 
-    QList<QModelIndex> pending;
+    QVector<QModelIndex> pending;
     pending << m_sourceModel.index(0, 0, parent);
     WaitForDataChanged w(model.data(), pending);
     m_sourceModel.setData(m_sourceModel.index(0, 0, parent), QColor(Qt::green), Qt::BackgroundRole);
@@ -895,7 +895,7 @@ void TestModelView::testDataRemovalTree()
 void TestModelView::testServerInsertDataTree()
 {
     _SETUP_TEST_
-    QList<int> roles = QList<int> { Qt::DisplayRole, Qt::BackgroundRole };
+    QVector<int> roles = QVector<int>() << Qt::DisplayRole << Qt::BackgroundRole;
     QStandardItemModel testTreeModel;
     basicServer.enableRemoting(&testTreeModel, "testTreeModel", roles);
 
@@ -975,8 +975,8 @@ void TestModelView::testSetData()
     compareTreeData(&m_sourceModel, model.data(), model->availableRoles());
 
     //fetched and verified initial state, now setData on the client
-    QList<QModelIndex> pending;
-    QList<QModelIndex> pendingReplica;
+    QVector<QModelIndex> pending;
+    QVector<QModelIndex> pendingReplica;
     for (int row = 0, numRows = model->rowCount(); row < numRows; ++row) {
         for (int column = 0, numColumns = model->columnCount(); column != numColumns; ++column) {
             const QModelIndex index = model->index(row, column);
@@ -1003,12 +1003,12 @@ void TestModelView::testSetDataTree()
     compareTreeData(&m_sourceModel, model.data(), model->availableRoles());
 
     //fetched and verified initial state, now setData on the client
-    QList<QModelIndex> pending;
-    QList<QModelIndex> pendingReplica;
+    QVector<QModelIndex> pending;
+    QVector<QModelIndex> pendingReplica;
 
-    QList<QModelIndex> stack;
+    QVector<QModelIndex> stack;
     stack.push_back(QModelIndex());
-    QList<QModelIndex> sourceStack;
+    QVector<QModelIndex> sourceStack;
     sourceStack.push_back(QModelIndex());
 
 
@@ -1040,7 +1040,7 @@ void TestModelView::testSetDataTree()
 void TestModelView::testSelectionFromReplica()
 {
     _SETUP_TEST_
-    QList<int> roles = QList<int> { Qt::DisplayRole, Qt::BackgroundRole };
+    QVector<int> roles = QVector<int>() << Qt::DisplayRole << Qt::BackgroundRole;
     QStandardItemModel simpleModel;
     for (int i = 0; i < 4; ++i)
         simpleModel.appendRow(new QStandardItem(QString("item %0").arg(i)));
@@ -1060,7 +1060,7 @@ void TestModelView::testSelectionFromReplica()
 void TestModelView::testSelectionFromSource()
 {
     _SETUP_TEST_
-    QList<int> roles = QList<int> { Qt::DisplayRole, Qt::BackgroundRole };
+    QVector<int> roles = QVector<int>() << Qt::DisplayRole << Qt::BackgroundRole;
     QStandardItemModel simpleModel;
     for (int i = 0; i < 4; ++i)
         simpleModel.appendRow(new QStandardItem(QString("item %0").arg(i)));
@@ -1103,7 +1103,7 @@ void TestModelView::testCacheData()
 void TestModelView::testChildSelection()
 {
     _SETUP_TEST_
-    QList<int> roles = { Qt::DisplayRole, Qt::BackgroundRole };
+    QVector<int> roles = {Qt::DisplayRole, Qt::BackgroundRole};
     QStandardItemModel simpleModel;
     QStandardItem *parentItem = simpleModel.invisibleRootItem();
     for (int i = 0; i < 4; ++i) {

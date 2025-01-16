@@ -106,7 +106,7 @@ int main(int argc, char *argv[])
     };
     sourceModel.setItemRoleNames(roleNames);
 
-    QList<int> roles;
+    QVector<int> roles;
     roles << Qt::DisplayRole << Qt::BackgroundRole;
 
     //! [1]

@@ -26,7 +26,7 @@ using namespace QtRemoteObjects;
 using namespace QRemoteObjectStringLiterals;
 using namespace QRemoteObjectInternalTypes;
 
-using GadgetType = QVariantList;
+using GadgetType = QVector<QVariant>;
 
 // When dynamic types consisted only of PODs and QDynamicReplicas, we used two
 // mechanisms for managing the memory allocated for these types.
@@ -90,7 +90,7 @@ struct ManagedTypeEntry
 {
     GadgetType gadgetType;  // Optional now that this is used for dynamic types
     int id;                 // Real QMetaType.id() or fake id for dynamic classes for bindings
-    QList<QMetaType> enumMetaTypes;
+    QVector<QMetaType> enumMetaTypes;
     QMetaObject *metaObject;
 
     void unregisterMetaTypes()
@@ -925,7 +925,7 @@ static TypeInfo *registerEnum(const QByteArray &name, uint size=4u)
 static std::pair<QMap<QByteArray, QMetaType>, QList<TypeInfo *>>
 handleEnums(QMetaObjectBuilder &builder, const QList<EnumData> &enumList, const QByteArray &type)
 {
-    QList<TypeInfo *> enumsToBeAssignedMetaObject;
+    QVector<TypeInfo *> enumsToBeAssignedMetaObject;
     QMap<QByteArray, QMetaType> enumLookup;
     enumsToBeAssignedMetaObject.reserve(enumList.size());
     for (const auto &enumData : enumList) {
@@ -1265,8 +1265,6 @@ QMetaObject *QRemoteObjectMetaObjectManager::addDynamicType(QtROIoDeviceBase *co
     classData._slots.reserve(numMethods);
     for (quint32 i = 0; i < numMethods; ++i) {
         ClassSlot classSlot;
-        QByteArray signature, returnType;
-        QByteArrayList paramNames;
         in >> classSlot.signature;
         in >> classSlot.returnType;
         in >> classSlot.parameterNames;
@@ -2680,13 +2678,13 @@ bool QRemoteObjectHostBase::enableRemoting(QObject *object, const QString &name)
 
     \sa disableRemoting()
  */
-bool QRemoteObjectHostBase::enableRemoting(QAbstractItemModel *model, const QString &name, const QList<int> roles, QItemSelectionModel *selectionModel)
+bool QRemoteObjectHostBase::enableRemoting(QAbstractItemModel *model, const QString &name, const QVector<int> roles, QItemSelectionModel *selectionModel)
 {
     //This looks complicated, but hopefully there is a way to have an adapter be a template
     //parameter and this makes sure that is supported.
     QObject *adapter = QAbstractItemModelSourceAdapter::staticMetaObject.newInstance(Q_ARG(QAbstractItemModel*, model),
                                                                                      Q_ARG(QItemSelectionModel*, selectionModel),
-                                                                                     Q_ARG(QList<int>, roles));
+                                                                                     Q_ARG(QVector<int>, roles));
     QAbstractItemAdapterSourceAPI<QAbstractItemModel, QAbstractItemModelSourceAdapter> *api =
         new QAbstractItemAdapterSourceAPI<QAbstractItemModel, QAbstractItemModelSourceAdapter>(name);
     if (!this->objectName().isEmpty())
@@ -2819,7 +2817,7 @@ void QRemoteObjectHostBase::addHostSideConnection(QIODevice *ioDevice)
 
     The returned model will be empty until it is initialized with the \l Source.
 */
-QAbstractItemModelReplica *QRemoteObjectNode::acquireModel(const QString &name, QtRemoteObjects::InitialAction action, const QList<int> &rolesHint)
+QAbstractItemModelReplica *QRemoteObjectNode::acquireModel(const QString &name, QtRemoteObjects::InitialAction action, const QVector<int> &rolesHint)
 {
     QAbstractItemModelReplicaImplementation *rep = acquire<QAbstractItemModelReplicaImplementation>(name);
     return new QAbstractItemModelReplica(rep, action, rolesHint);
@@ -2940,7 +2938,7 @@ void ProxyInfo::proxyObject(const QRemoteObjectSourceLocation &entry, ProxyDirec
             QAbstractItemModelReplica *rep = proxyNode->acquireModel(name);
             proxiedReplicas.insert(name, new ProxyReplicaInfo{rep, direction});
             connect(rep, &QAbstractItemModelReplica::initialized, this,
-                    [rep, name, this]() { this->parentNode->enableRemoting(rep, name, QList<int>()); });
+                    [rep, name, this]() { this->parentNode->enableRemoting(rep, name, QVector<int>()); });
         } else {
             QRemoteObjectDynamicReplica *rep = proxyNode->acquireDynamic(name);
             proxiedReplicas.insert(name, new ProxyReplicaInfo{rep, direction});
@@ -2968,7 +2966,7 @@ void ProxyInfo::proxyObject(const QRemoteObjectSourceLocation &entry, ProxyDirec
             {
                 QRemoteObjectHostBase *host = qobject_cast<QRemoteObjectHostBase *>(this->proxyNode);
                 Q_ASSERT(host);
-                host->enableRemoting(rep, name, QList<int>());
+                host->enableRemoting(rep, name, QVector<int>());
             });
         } else {
             QRemoteObjectDynamicReplica *rep = this->parentNode->acquireDynamic(name);

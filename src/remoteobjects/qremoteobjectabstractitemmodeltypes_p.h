@@ -16,15 +16,16 @@
 // We mean it.
 //
 
-#include <QtCore/qabstractitemmodel.h>
 #include <QtCore/qdatastream.h>
-#include <QtCore/qdebug.h>
-#include <QtCore/qitemselectionmodel.h>
 #include <QtCore/qlist.h>
-#include <QtCore/qnamespace.h>
+#include <QtCore/qvector.h>
 #include <QtCore/qpair.h>
-#include <QtCore/qsize.h>
 #include <QtCore/qvariant.h>
+#include <QtCore/qabstractitemmodel.h>
+#include <QtCore/qitemselectionmodel.h>
+#include <QtCore/qsize.h>
+#include <QtCore/qdebug.h>
+#include <QtCore/qnamespace.h>
 #include <QtRemoteObjects/qtremoteobjectglobal.h>
 #include <QtCore/private/qglobal_p.h>
 
@@ -44,7 +45,7 @@ struct ModelIndex
     int column;
 };
 
-typedef QList<ModelIndex> IndexList;
+typedef QVector<ModelIndex> IndexList;
 
 struct IndexValuePair
 {
@@ -64,7 +65,7 @@ struct IndexValuePair
     QVariantList data;
     Qt::ItemFlags flags;
     bool hasChildren;
-    QList<IndexValuePair> children;
+    QVector<IndexValuePair> children;
     QSize size;
 };
 
@@ -73,12 +74,12 @@ struct DataEntries
     inline bool operator==(const DataEntries &other) const { return data == other.data; }
     inline bool operator!=(const DataEntries &other) const { return !(*this == other); }
 
-    QList<IndexValuePair> data;
+    QVector<IndexValuePair> data;
 };
 
 struct MetaAndDataEntries : DataEntries
 {
-    QList<int> roles;
+    QVector<int> roles;
     QSize size;
 };
 

@@ -938,9 +938,20 @@ handleEnums(QMetaObjectBuilder &builder, const QList<EnumData> &enumList, const 
             metaType.registerType();
             enumLookup[enumData.name] = metaType;
             qCDebug(QT_REMOTEOBJECT) << "Registering new gadget enum with id" << metaType.id() << typeInfo->name << "size:" << typeInfo->size;
-        } else if (QMetaType::fromName(registeredName).isValid()) {
-            qWarning() << "Failed to register enum" << registeredName << "(this name is already in use).";
-            continue;
+        } else if (auto existing = QMetaType::fromName(registeredName); existing.isValid()) {
+            // [ChamSys] The enum's QMetaType is already registered.  This
+            // happens when an enum class is both `enableRemoting`-ed as a
+            // standalone replica AND referenced as a property/signal/slot
+            // type on another remote object: recurseForGadgets on the source
+            // serialises the enum's enclosing meta-object as a "gadget", so
+            // on the replica side handleEnums runs twice for the same
+            // `Type::Enum`.  Reuse the existing QMetaType and fall through to
+            // addEnumerator so this metaobject is still self-consistent
+            // (carries the enumerator with its keys and values).  We don't
+            // append to enumsToBeAssignedMetaObject, leaving the existing
+            // typeInfo->metaObject pointing at the first registration's meta.
+            metaType = existing;
+            enumLookup[enumData.name] = metaType;
         }
         auto enumBuilder = builder.addEnumerator(enumData.name);
         enumBuilder.setIsFlag(enumData.isFlag);

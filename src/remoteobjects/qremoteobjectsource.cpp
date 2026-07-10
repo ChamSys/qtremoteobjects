@@ -521,11 +521,38 @@ DynamicApiMap::DynamicApiMap(QObject *object, const QMetaObject *metaObject, con
       m_metaObject(metaObject),
       m_cachedMetamethodIndex(-1)
 {
-    m_enumOffset = metaObject->enumeratorOffset();
+    // Normally only the members declared by metaObject's own class are exposed.
+    // Q_CLASSINFO(QCLASSINFO_REMOTEOBJECT_INCLUDEBASE, "ClassName") widens the
+    // exposed API to also include every level inherited from the named ancestor
+    // class.  Class info is inherited, so declaring it once on a base class
+    // opts in all of its subclasses.
+    //
+    // The class info is looked up on the object's actual metaobject: metaObject
+    // may already have been pinned to an ancestor by QCLASSINFO_REMOTEOBJECT_TYPE
+    // handling, which would hide a class info declared on a more derived class.
+    // The named ancestor is then resolved against metaObject itself, since it is
+    // the upper bound of the exposed API.
+    const QMetaObject *apiBase = metaObject;
+    const QMetaObject *searchMeta = object ? object->metaObject() : metaObject;
+    const int includeBaseIndex = searchMeta->indexOfClassInfo(QCLASSINFO_REMOTEOBJECT_INCLUDEBASE);
+    if (includeBaseIndex != -1) {
+        const char *baseClassName = searchMeta->classInfo(includeBaseIndex).value();
+        const QMetaObject *ancestor = metaObject;
+        while (ancestor && qstrcmp(ancestor->className(), baseClassName) != 0)
+            ancestor = ancestor->superClass();
+        if (ancestor)
+            apiBase = ancestor;
+        else
+            qCWarning(QT_REMOTEOBJECT) << "DynamicApiMap:" << QCLASSINFO_REMOTEOBJECT_INCLUDEBASE
+                                       << "names" << baseClassName << "which is not a base class of"
+                                       << metaObject->className() << "- ignoring";
+    }
+
+    m_enumOffset = apiBase->enumeratorOffset();
     m_enumCount = metaObject->enumeratorCount() - m_enumOffset;
 
     const int propCount = metaObject->propertyCount();
-    const int propOffset = metaObject->propertyOffset();
+    const int propOffset = apiBase->propertyOffset();
     m_properties.reserve(propCount-propOffset);
     QSet<int> invalidSignals;
     for (int i = propOffset; i < propCount; ++i) {
@@ -581,7 +608,7 @@ DynamicApiMap::DynamicApiMap(QObject *object, const QMetaObject *metaObject, con
         }
     }
     const int methodCount = metaObject->methodCount();
-    const int methodOffset = metaObject->methodOffset();
+    const int methodOffset = apiBase->methodOffset();
     for (int i = methodOffset; i < methodCount; ++i) {
         const QMetaMethod mm = metaObject->method(i);
         const QMetaMethod::MethodType m = mm.methodType();

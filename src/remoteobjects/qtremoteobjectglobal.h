@@ -60,6 +60,7 @@ QT_BEGIN_NAMESPACE
 
 #define QCLASSINFO_REMOTEOBJECT_TYPE "RemoteObject Type"
 #define QCLASSINFO_REMOTEOBJECT_SIGNATURE "RemoteObject Signature"
+#define QCLASSINFO_REMOTEOBJECT_INCLUDEBASE "RemoteObject IncludeBase"
 
 class QDataStream;
 

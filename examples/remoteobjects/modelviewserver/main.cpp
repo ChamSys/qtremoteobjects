@@ -107,7 +107,7 @@ int main(int argc, char *argv[])
 //! [Model-creation and role-selection]
     std::unique_ptr<QStandardItemModel> sourceModel = createModel();
 
-    QList<int> roles;
+    QVector<int> roles;
     roles << Qt::DisplayRole << Qt::BackgroundRole;
 //! [Model-creation and role-selection]
 

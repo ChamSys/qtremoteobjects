@@ -13,11 +13,11 @@
 
 QT_BEGIN_NAMESPACE
 
-QT_IMPL_METATYPE_EXTERN_TAGGED(QtPrivate::ModelIndex, QtPrivate__ModelIndex)
-QT_IMPL_METATYPE_EXTERN_TAGGED(QtPrivate::IndexList, QtPrivate__IndexList)
-QT_IMPL_METATYPE_EXTERN_TAGGED(QtPrivate::DataEntries, QtPrivate__DataEntries)
-QT_IMPL_METATYPE_EXTERN_TAGGED(QtPrivate::MetaAndDataEntries, QtPrivate__MetaAndDataEntries)
-QT_IMPL_METATYPE_EXTERN_TAGGED(QtPrivate::IndexValuePair, QtPrivate__IndexValuePair)
+QT_IMPL_METATYPE_EXTERN_TAGGED(ModelIndex, ModelIndex)
+QT_IMPL_METATYPE_EXTERN_TAGGED(IndexList, IndexList)
+QT_IMPL_METATYPE_EXTERN_TAGGED(DataEntries, DataEntries)
+QT_IMPL_METATYPE_EXTERN_TAGGED(MetaAndDataEntries, MetaAndDataEntries)
+QT_IMPL_METATYPE_EXTERN_TAGGED(IndexValuePair, IndexValuePair)
 QT_IMPL_METATYPE_EXTERN_TAGGED(Qt::Orientation, Qt__Orientation)
 QT_IMPL_METATYPE_EXTERN_TAGGED(QItemSelectionModel::SelectionFlags,
                                QItemSelectionModel__SelectionFlags)
@@ -77,7 +77,7 @@ QAbstractItemModelReplicaImplementation::~QAbstractItemModelReplicaImplementatio
 void QAbstractItemModelReplicaImplementation::initialize()
 {
     QVariantList properties;
-    properties << QVariant::fromValue(QList<int>());
+    properties << QVariant::fromValue(QVector<int>());
     properties << QVariant::fromValue(QIntHash());
     setProperties(std::move(properties));
 }
@@ -91,15 +91,15 @@ void QAbstractItemModelReplicaImplementation::registerMetatypes()
     alreadyRegistered = true;
     qRegisterMetaType<QAbstractItemModel*>();
     qRegisterMetaType<Qt::Orientation>();
-    qRegisterMetaType<QList<Qt::Orientation>>();
-    qRegisterMetaType<QtPrivate::ModelIndex>();
-    qRegisterMetaType<QtPrivate::IndexList>();
-    qRegisterMetaType<QtPrivate::DataEntries>();
-    qRegisterMetaType<QtPrivate::MetaAndDataEntries>();
+    qRegisterMetaType<QVector<Qt::Orientation>>();
+    qRegisterMetaType<ModelIndex>();
+    qRegisterMetaType<IndexList>();
+    qRegisterMetaType<DataEntries>();
+    qRegisterMetaType<MetaAndDataEntries>();
     qRegisterMetaType<QItemSelectionModel::SelectionFlags>();
     qRegisterMetaType<QSize>();
     qRegisterMetaType<QIntHash>();
-    qRegisterMetaType<QList<int>>();
+    qRegisterMetaType<QVector<int>>();
 }
 
 void QAbstractItemModelReplicaImplementation::initializeModelConnections()
@@ -116,7 +116,7 @@ void QAbstractItemModelReplicaImplementation::initializeModelConnections()
 
 }
 
-inline void removeIndexFromRow(const QModelIndex &index, const QList<int> &roles, CachedRowEntry *entry)
+inline void removeIndexFromRow(const QModelIndex &index, const QVector<int> &roles, CachedRowEntry *entry)
 {
     CachedRowEntry &entryRef = *entry;
     if (index.column() < entryRef.size()) {
@@ -133,7 +133,7 @@ inline void removeIndexFromRow(const QModelIndex &index, const QList<int> &roles
 void QAbstractItemModelReplicaImplementation::onReplicaCurrentChanged(const QModelIndex &current, const QModelIndex &previous)
 {
     Q_UNUSED(previous)
-    QtPrivate::IndexList currentIndex = QtPrivate::toModelIndexList(current, q);
+    IndexList currentIndex = toModelIndexList(current, q);
     qCDebug(QT_REMOTEOBJECT_MODELS) << Q_FUNC_INFO << "current=" << currentIndex;
     replicaSetCurrentIndex(currentIndex, QItemSelectionModel::Clear|QItemSelectionModel::Select|QItemSelectionModel::Current);
 }
@@ -146,7 +146,7 @@ void QAbstractItemModelReplicaImplementation::setModel(QAbstractItemModelReplica
     connect(m_selectionModel.data(), &QItemSelectionModel::currentChanged, this, &QAbstractItemModelReplicaImplementation::onReplicaCurrentChanged);
 }
 
-bool QAbstractItemModelReplicaImplementation::clearCache(const QtPrivate::IndexList &start, const QtPrivate::IndexList &end, const QList<int> &roles = QList<int>())
+bool QAbstractItemModelReplicaImplementation::clearCache(const IndexList &start, const IndexList &end, const QVector<int> &roles = QVector<int>())
 {
     Q_ASSERT(start.size() == end.size());
 
@@ -180,7 +180,7 @@ bool QAbstractItemModelReplicaImplementation::clearCache(const QtPrivate::IndexL
     return true;
 }
 
-void QAbstractItemModelReplicaImplementation::onDataChanged(const QtPrivate::IndexList &start, const QtPrivate::IndexList &end, const QList<int> &roles)
+void QAbstractItemModelReplicaImplementation::onDataChanged(const IndexList &start, const IndexList &end, const QVector<int> &roles)
 {
     qCDebug(QT_REMOTEOBJECT_MODELS) << Q_FUNC_INFO << "start=" << start << "end=" << end << "roles=" << roles;
 
@@ -227,7 +227,7 @@ void QAbstractItemModelReplicaImplementation::onDataChanged(const QtPrivate::Ind
     }
 }
 
-void QAbstractItemModelReplicaImplementation::onRowsInserted(const QtPrivate::IndexList &parent, int start, int end)
+void QAbstractItemModelReplicaImplementation::onRowsInserted(const IndexList &parent, int start, int end)
 {
     qCDebug(QT_REMOTEOBJECT_MODELS) << Q_FUNC_INFO << "start=" << start << "end=" << end << "parent=" << parent;
 
@@ -248,7 +248,7 @@ void QAbstractItemModelReplicaImplementation::onRowsInserted(const QtPrivate::In
     }
 }
 
-void QAbstractItemModelReplicaImplementation::onColumnsInserted(const QtPrivate::IndexList &parent, int start, int end)
+void QAbstractItemModelReplicaImplementation::onColumnsInserted(const IndexList &parent, int start, int end)
 {
     qCDebug(QT_REMOTEOBJECT_MODELS) << Q_FUNC_INFO << "start=" << start << "end=" << end << "parent=" << parent;
 
@@ -277,7 +277,7 @@ void QAbstractItemModelReplicaImplementation::onColumnsInserted(const QtPrivate:
 
 }
 
-void QAbstractItemModelReplicaImplementation::onRowsRemoved(const QtPrivate::IndexList &parent, int start, int end)
+void QAbstractItemModelReplicaImplementation::onRowsRemoved(const IndexList &parent, int start, int end)
 {
     qCDebug(QT_REMOTEOBJECT_MODELS) << Q_FUNC_INFO << "start=" << start << "end=" << end << "parent=" << parent;
 
@@ -294,7 +294,7 @@ void QAbstractItemModelReplicaImplementation::onRowsRemoved(const QtPrivate::Ind
     q->endRemoveRows();
 }
 
-void QAbstractItemModelReplicaImplementation::onRowsMoved(QtPrivate::IndexList srcParent, int srcRow, int count, QtPrivate::IndexList destParent, int destRow)
+void QAbstractItemModelReplicaImplementation::onRowsMoved(IndexList srcParent, int srcRow, int count, IndexList destParent, int destRow)
 {
     qCDebug(QT_REMOTEOBJECT_MODELS) << Q_FUNC_INFO;
 
@@ -304,18 +304,18 @@ void QAbstractItemModelReplicaImplementation::onRowsMoved(QtPrivate::IndexList s
     Q_ASSERT(!destinationParent.isValid());
     q->beginMoveRows(sourceParent, srcRow, count, destinationParent, destRow);
 //TODO misses parents...
-    QtPrivate::IndexList start, end;
-    start << QtPrivate::ModelIndex(srcRow, 0);
-    end << QtPrivate::ModelIndex(srcRow + count, q->columnCount(sourceParent)-1);
+    IndexList start, end;
+    start << ModelIndex(srcRow, 0);
+    end << ModelIndex(srcRow + count, q->columnCount(sourceParent)-1);
     clearCache(start, end);
-    QtPrivate::IndexList start2, end2;
-    start2 << QtPrivate::ModelIndex(destRow, 0);
-    end2 << QtPrivate::ModelIndex(destRow + count, q->columnCount(destinationParent)-1);
+    IndexList start2, end2;
+    start2 << ModelIndex(destRow, 0);
+    end2 << ModelIndex(destRow + count, q->columnCount(destinationParent)-1);
     clearCache(start2, end2);
     q->endMoveRows();
 }
 
-void QAbstractItemModelReplicaImplementation::onCurrentChanged(QtPrivate::IndexList current, QtPrivate::IndexList previous)
+void QAbstractItemModelReplicaImplementation::onCurrentChanged(IndexList current, IndexList previous)
 {
     qCDebug(QT_REMOTEOBJECT_MODELS) << Q_FUNC_INFO << "current=" << current << "previous=" << previous;
     Q_UNUSED(previous)
@@ -345,8 +345,8 @@ void QAbstractItemModelReplicaImplementation::handleModelResetDone(QRemoteObject
     if (m_initialAction == QtRemoteObjects::FetchRootSize)
         size = watcher->returnValue().toSize();
     else {
-        Q_ASSERT(watcher->returnValue().canConvert<QtPrivate::MetaAndDataEntries>());
-        size = watcher->returnValue().value<QtPrivate::MetaAndDataEntries>().size;
+        Q_ASSERT(watcher->returnValue().canConvert<MetaAndDataEntries>());
+        size = watcher->returnValue().value<MetaAndDataEntries>().size;
     }
 
     qCDebug(QT_REMOTEOBJECT_MODELS) << Q_FUNC_INFO << "size=" << size;
@@ -362,17 +362,17 @@ void QAbstractItemModelReplicaImplementation::handleModelResetDone(QRemoteObject
     m_headerData[0].resize(size.width());
     m_headerData[1].resize(size.height());
     {
-        QList<CacheEntry> &headerEntries = m_headerData[0];
+        QVector<CacheEntry> &headerEntries = m_headerData[0];
         for (int i = 0; i < size.width(); ++i )
             headerEntries[i].data.clear();
     }
     {
-        QList<CacheEntry> &headerEntries = m_headerData[1];
+        QVector<CacheEntry> &headerEntries = m_headerData[1];
         for (int i = 0; i < size.height(); ++i )
             headerEntries[i].data.clear();
     }
     if (m_initialAction == QtRemoteObjects::PrefetchData) {
-        auto entries = watcher->returnValue().value<QtPrivate::MetaAndDataEntries>();
+        auto entries = watcher->returnValue().value<MetaAndDataEntries>();
         for (int i = 0; i < entries.data.size(); ++i)
             fillCache(entries.data[i], entries.roles);
     }
@@ -426,7 +426,7 @@ QRemoteObjectPendingCallWatcher* QAbstractItemModelReplicaImplementation::doMode
 {
     qDeleteAll(m_pendingRequests);
     m_pendingRequests.clear();
-    QtPrivate::IndexList parentList;
+    IndexList parentList;
     QRemoteObjectPendingCallWatcher *watcher;
     if (m_initialAction == QtRemoteObjects::FetchRootSize) {
         auto call = replicaSizeRequest(parentList);
@@ -439,7 +439,7 @@ QRemoteObjectPendingCallWatcher* QAbstractItemModelReplicaImplementation::doMode
     return watcher;
 }
 
-inline void fillCacheEntry(CacheEntry *entry, const QtPrivate::IndexValuePair &pair, const QList<int> &roles)
+inline void fillCacheEntry(CacheEntry *entry, const IndexValuePair &pair, const QVector<int> &roles)
 {
     Q_ASSERT(entry);
 
@@ -457,7 +457,7 @@ inline void fillCacheEntry(CacheEntry *entry, const QtPrivate::IndexValuePair &p
     }
 }
 
-inline void fillRow(CacheData *item, const QtPrivate::IndexValuePair &pair, const QAbstractItemModel *model, const QList<int> &roles)
+inline void fillRow(CacheData *item, const IndexValuePair &pair, const QAbstractItemModel *model, const QVector<int> &roles)
 {
     CachedRowEntry &rowRef = item->cachedRowEntry;
     const QModelIndex index = toQModelIndex(pair.index, model);
@@ -480,13 +480,13 @@ inline void fillRow(CacheData *item, const QtPrivate::IndexValuePair &pair, cons
     }
 }
 
-int collectEntriesForRow(QtPrivate::DataEntries* filteredEntries, int row, const QtPrivate::DataEntries &entries, int startIndex)
+int collectEntriesForRow(DataEntries* filteredEntries, int row, const DataEntries &entries, int startIndex)
 {
     Q_ASSERT(filteredEntries);
     const int size = int(entries.data.size());
     for (int i = startIndex; i < size; ++i)
     {
-        const QtPrivate::IndexValuePair &pair = entries.data[i];
+        const IndexValuePair &pair = entries.data[i];
         if (pair.index.last().row == row)
             filteredEntries->data << pair;
         else
@@ -495,7 +495,7 @@ int collectEntriesForRow(QtPrivate::DataEntries* filteredEntries, int row, const
     return size;
 }
 
-void QAbstractItemModelReplicaImplementation::fillCache(const QtPrivate::IndexValuePair &pair, const QList<int> &roles)
+void QAbstractItemModelReplicaImplementation::fillCache(const IndexValuePair &pair, const QVector<int> &roles)
 {
     if (auto item = createCacheData(pair.index)) {
         fillRow(item, pair, q, roles);
@@ -514,11 +514,11 @@ void QAbstractItemModelReplicaImplementation::requestedData(QRemoteObjectPending
 
     qCDebug(QT_REMOTEOBJECT_MODELS) << Q_FUNC_INFO << "start=" << watcher->start << "end=" << watcher->end;
 
-    QtPrivate::IndexList parentList = watcher->start;
+    IndexList parentList = watcher->start;
     Q_ASSERT(!parentList.isEmpty());
     parentList.pop_back();
     auto parentItem = cacheData(parentList);
-    QtPrivate::DataEntries entries = watcher->returnValue().value<QtPrivate::DataEntries>();
+    DataEntries entries = watcher->returnValue().value<DataEntries>();
 
     const int rowCount = parentItem->rowCount;
     const int columnCount = parentItem->columnCount;
@@ -534,7 +534,7 @@ void QAbstractItemModelReplicaImplementation::requestedData(QRemoteObjectPending
     Q_ASSERT_X(endRow >= 0 && endRow < parentItem->rowCount, __FUNCTION__, qPrintable(QString(QLatin1String("0 <= %1 < %2")).arg(endRow).arg(parentItem->rowCount)));
 
     for (int i = 0; i < entries.data.size(); ++i) {
-        QtPrivate::IndexValuePair pair = entries.data[i];
+        IndexValuePair pair = entries.data[i];
         if (auto item = createCacheData(pair.index))
             fillRow(item, pair, q, watcher->roles);
     }
@@ -580,13 +580,13 @@ void QAbstractItemModelReplicaImplementation::fetchPendingData()
                 }
             }
 
-            const QtPrivate::ModelIndex curIndStart = curData.start.last();
-            const QtPrivate::ModelIndex curIndEnd = curData.end.last();
-            const QtPrivate::ModelIndex dataIndStart = data.start.last();
-            const QtPrivate::ModelIndex dataIndEnd = data.end.last();
-            const QtPrivate::ModelIndex resStart(std::min(curIndStart.row, dataIndStart.row), std::min(curIndStart.column, dataIndStart.column));
-            const QtPrivate::ModelIndex resEnd(std::max(curIndEnd.row, dataIndEnd.row), std::max(curIndEnd.column, dataIndEnd.column));
-            QList<int> roles = curData.roles;
+            const ModelIndex curIndStart = curData.start.last();
+            const ModelIndex curIndEnd = curData.end.last();
+            const ModelIndex dataIndStart = data.start.last();
+            const ModelIndex dataIndEnd = data.end.last();
+            const ModelIndex resStart(std::min(curIndStart.row, dataIndStart.row), std::min(curIndStart.column, dataIndStart.column));
+            const ModelIndex resEnd(std::max(curIndEnd.row, dataIndEnd.row), std::max(curIndEnd.column, dataIndEnd.column));
+            QVector<int> roles = curData.roles;
             if (!curData.roles.isEmpty()) {
                 for (int role : data.roles) {
                     if (!curData.roles.contains(role))
@@ -602,10 +602,10 @@ void QAbstractItemModelReplicaImplementation::fetchPendingData()
                                  (qAbs(curIndEnd.column - dataIndEnd.column) == 1);
 
             if ((resEnd.row - resStart.row < 100) && (firstRect.intersects(secondRect) || borders)) {
-                QtPrivate::IndexList start = curData.start;
+                IndexList start = curData.start;
                 start.pop_back();
                 start.push_back(resStart);
-                QtPrivate::IndexList end = curData.end;
+                IndexList end = curData.end;
                 end.pop_back();
                 end.push_back(resEnd);
                 curData.start = start;
@@ -626,7 +626,7 @@ void QAbstractItemModelReplicaImplementation::fetchPendingData()
     for (auto it = finalRequests.rbegin(); it != finalRequests.rend() && size_t(rows) < m_rootItem.children.cacheSize; ++it) {
         qCDebug(QT_REMOTEOBJECT_MODELS) << Q_FUNC_INFO << "FINAL start=" << it->start << "end=" << it->end << "roles=" << it->roles;
 
-        QRemoteObjectPendingReply<QtPrivate::DataEntries> reply = replicaRowRequest(it->start, it->end, it->roles);
+        QRemoteObjectPendingReply<DataEntries> reply = replicaRowRequest(it->start, it->end, it->roles);
         RowWatcher *watcher = new RowWatcher(it->start, it->end, it->roles, reply);
         rows += 1 + it->end.first().row - it->start.first().row;
         m_pendingRequests.push_back(watcher);
@@ -648,7 +648,7 @@ void QAbstractItemModelReplicaImplementation::onHeaderDataChanged(Qt::Orientatio
 {
     // TODO clean cache
     const int index = orientation == Qt::Horizontal ? 0 : 1;
-    QList<CacheEntry> &entries = m_headerData[index];
+    QVector<CacheEntry> &entries = m_headerData[index];
     for (int i = first; i <= last && i < entries.size(); ++i )
         entries[i].data.clear();
     emit q->headerDataChanged(orientation, first, last);
@@ -656,9 +656,9 @@ void QAbstractItemModelReplicaImplementation::onHeaderDataChanged(Qt::Orientatio
 
 void QAbstractItemModelReplicaImplementation::fetchPendingHeaderData()
 {
-    QList<int> roles;
-    QList<int> sections;
-    QList<Qt::Orientation> orientations;
+    QVector<int> roles;
+    QVector<int> sections;
+    QVector<Qt::Orientation> orientations;
     for (const RequestedHeaderData &data : std::as_const(m_requestedHeaderData)) {
         roles.push_back(data.role);
         sections.push_back(data.section);
@@ -671,12 +671,12 @@ void QAbstractItemModelReplicaImplementation::fetchPendingHeaderData()
     m_pendingRequests.push_back(watcher);
 }
 
-void QAbstractItemModelReplicaImplementation::onLayoutChanged(const QtPrivate::IndexList &parents,
+void QAbstractItemModelReplicaImplementation::onLayoutChanged(const IndexList &parents,
                                                               QAbstractItemModel::LayoutChangeHint hint)
 {
-    QList<QPersistentModelIndex> indexes;
-    for (const QtPrivate::ModelIndex &parent : std::as_const(parents)) {
-        const QModelIndex parentIndex = toQModelIndex(QtPrivate::IndexList{parent}, q);
+    QVector<QPersistentModelIndex> indexes;
+    for (const ModelIndex &parent : std::as_const(parents)) {
+        const QModelIndex parentIndex = toQModelIndex(IndexList{parent}, q);
         indexes << QPersistentModelIndex(parentIndex);
     }
     QRemoteObjectPendingCallWatcher *watcher;
@@ -684,8 +684,8 @@ void QAbstractItemModelReplicaImplementation::onLayoutChanged(const QtPrivate::I
     watcher = new QRemoteObjectPendingCallWatcher(call);
     m_pendingRequests.push_back(watcher);
     connect(watcher, &QRemoteObjectPendingCallWatcher::finished, this, [this, watcher, indexes, hint]() {
-        Q_ASSERT(watcher->returnValue().canConvert<QtPrivate::MetaAndDataEntries>());
-        const QSize size = watcher->returnValue().value<QtPrivate::MetaAndDataEntries>().size;
+        Q_ASSERT(watcher->returnValue().canConvert<MetaAndDataEntries>());
+        const QSize size = watcher->returnValue().value<MetaAndDataEntries>().size;
 
         q->layoutAboutToBeChanged(indexes, hint);
         m_rootItem.clear();
@@ -696,7 +696,7 @@ void QAbstractItemModelReplicaImplementation::onLayoutChanged(const QtPrivate::I
 
         m_rootItem.columnCount = size.width();
         if (m_initialAction == QtRemoteObjects::PrefetchData) {
-            auto entries = watcher->returnValue().value<QtPrivate::MetaAndDataEntries>();
+            auto entries = watcher->returnValue().value<MetaAndDataEntries>();
             for (int i = 0; i < entries.data.size(); ++i)
                 fillCache(entries.data[i], entries.roles);
         }
@@ -706,14 +706,14 @@ void QAbstractItemModelReplicaImplementation::onLayoutChanged(const QtPrivate::I
     });
 }
 
-static inline QList<QPair<int, int>> listRanges(const QList<int> &list)
+static inline QVector<QPair<int, int>> listRanges(const QVector<int> &list)
 {
-    QList<QPair<int, int>> result;
+    QVector<QPair<int, int> > result;
     if (!list.isEmpty()) {
         QPair<int, int> currentElem = qMakePair(list.first(), list.first());
-        const auto end = list.constEnd();
-        for (auto it = list.constBegin() + 1; it != end; ++it) {
-            if (currentElem.first == *it + 1)
+        QVector<int>::const_iterator end = list.end();
+        for (QVector<int>::const_iterator it = list.constBegin() + 1; it != end; ++it) {
+            if (currentElem.first == *it +1)
                 currentElem.first = *it;
             else if ( currentElem.second == *it -1)
                 currentElem.second = *it;
@@ -739,8 +739,8 @@ void QAbstractItemModelReplicaImplementation::requestedHeaderData(QRemoteObjectP
     Q_ASSERT(watcher->orientations.size() == data.size());
     Q_ASSERT(watcher->sections.size() == data.size());
     Q_ASSERT(watcher->roles.size() == data.size());
-    QList<int> horizontalSections;
-    QList<int> verticalSections;
+    QVector<int> horizontalSections;
+    QVector<int> verticalSections;
 
     for (int i = 0; i < data.size(); ++i) {
         if (watcher->orientations[i] == Qt::Horizontal)
@@ -752,8 +752,8 @@ void QAbstractItemModelReplicaImplementation::requestedHeaderData(QRemoteObjectP
         QHash<int, QVariant> &dat = m_headerData[index][watcher->sections[i]].data;
         dat[role] = data[i];
     }
-    QList<QPair<int, int>> horRanges = listRanges(horizontalSections);
-    QList<QPair<int, int>> verRanges = listRanges(verticalSections);
+    QVector<QPair<int, int> > horRanges = listRanges(horizontalSections);
+    QVector<QPair<int, int> > verRanges = listRanges(verticalSections);
 
     for (int i = 0; i < horRanges.size(); ++i)
         emit q->headerDataChanged(Qt::Horizontal, horRanges[i].first, horRanges[i].second);
@@ -778,7 +778,7 @@ void QAbstractItemModelReplicaImplementation::requestedHeaderData(QRemoteObjectP
 /*!
     \internal
 */
-QAbstractItemModelReplica::QAbstractItemModelReplica(QAbstractItemModelReplicaImplementation *rep, QtRemoteObjects::InitialAction action, const QList<int> &rolesHint)
+QAbstractItemModelReplica::QAbstractItemModelReplica(QAbstractItemModelReplicaImplementation *rep, QtRemoteObjects::InitialAction action, const QVector<int> &rolesHint)
     : QAbstractItemModel()
     , d(rep)
 {
@@ -843,14 +843,14 @@ bool QAbstractItemModelReplica::setData(const QModelIndex &index, const QVariant
     if (index.column() < 0 || index.column() >= columnCount(index.parent()))
         return false;
 
-    const QList<int> &availRoles = availableRoles();
-    const auto res = std::find(availRoles.begin(), availRoles.end(), role);
+    const QVector<int > &availRoles = availableRoles();
+    const QVector<int>::const_iterator res = std::find(availRoles.begin(), availRoles.end(), role);
     if (res == availRoles.end()) {
         qCWarning(QT_REMOTEOBJECT_MODELS) << "Tried to setData for index" << index << "on a not supported role" << role;
         return false;
     }
     // sendInvocationRequest to change server side data;
-    d->replicaSetData(QtPrivate::toModelIndexList(index, this), value, role);
+    d->replicaSetData(toModelIndexList(index, this), value, role);
     return true;
 }
 
@@ -890,7 +890,7 @@ void QAbstractItemModelReplica::multiData(const QModelIndex &index,
         return;
     }
 
-    QList<int> rolesToFetch;
+    QVector<int> rolesToFetch;
     const auto roles = availableRoles();
     if (auto item = d->cacheData(index); item) {
         // If the index is found in cache, try to find the data for each role
@@ -926,9 +926,9 @@ void QAbstractItemModelReplica::multiData(const QModelIndex &index,
     Q_ASSERT(parentItem);
     Q_ASSERT(index.row() < parentItem->rowCount);
     const int row = index.row();
-    QtPrivate::IndexList parentList = QtPrivate::toModelIndexList(index.parent(), this);
-    QtPrivate::IndexList start = QtPrivate::IndexList() << parentList << QtPrivate::ModelIndex(row, 0);
-    QtPrivate::IndexList end = QtPrivate::IndexList() << parentList << QtPrivate::ModelIndex(row, std::max(0, parentItem->columnCount - 1));
+    IndexList parentList = toModelIndexList(index.parent(), this);
+    IndexList start = IndexList() << parentList << ModelIndex(row, 0);
+    IndexList end = IndexList() << parentList << ModelIndex(row, std::max(0, parentItem->columnCount - 1));
     Q_ASSERT(toQModelIndex(start, this).isValid());
 
     RequestedData data;
@@ -1003,7 +1003,7 @@ int QAbstractItemModelReplica::rowCount(const QModelIndex &parent) const
     auto parentItem = d->cacheData(parent);
     const bool canHaveChildren = parentItem && parentItem->hasChildren && !parentItem->rowCount && parent.column() == 0;
     if (canHaveChildren) {
-        QtPrivate::IndexList parentList = QtPrivate::toModelIndexList(parent, this);
+        IndexList parentList = toModelIndexList(parent, this);
         QRemoteObjectPendingReply<QSize> reply = d->replicaSizeRequest(parentList);
         SizeWatcher *watcher = new SizeWatcher(parentList, reply);
         connect(watcher, &SizeWatcher::finished, d.data(), &QAbstractItemModelReplicaImplementation::handleSizeDone);
@@ -1040,7 +1040,7 @@ int QAbstractItemModelReplica::columnCount(const QModelIndex &parent) const
 QVariant QAbstractItemModelReplica::headerData(int section, Qt::Orientation orientation, int role) const
 {
     const int index = orientation == Qt::Horizontal ? 0 : 1;
-    const QList<CacheEntry> elem = d->m_headerData[index];
+    const QVector<CacheEntry> elem = d->m_headerData[index];
     if (section >= elem.size())
         return QVariant();
 
@@ -1133,7 +1133,7 @@ void QAbstractItemModelReplica::setRootCacheSize(size_t rootCacheSize)
 
     \sa QAbstractItemModel
 */
-QList<int> QAbstractItemModelReplica::availableRoles() const
+QVector<int> QAbstractItemModelReplica::availableRoles() const
 {
     return d->availableRoles();
 }

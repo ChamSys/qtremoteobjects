@@ -98,7 +98,7 @@ namespace JSON
 
 using namespace JSON;
 
-static QByteArray join(const QByteArrayList &array, const QByteArray &separator)
+static QByteArray join(const QVector<QByteArray> &array, const QByteArray &separator)
 {
     QByteArray res;
     const auto sz = array.size();
@@ -110,9 +110,9 @@ static QByteArray join(const QByteArrayList &array, const QByteArray &separator)
     return res;
 }
 
-static QByteArrayList generateProperties(const QJsonArray &properties, bool isPod=false)
+static QVector<QByteArray> generateProperties(const QJsonArray &properties, bool isPod=false)
 {
-    QByteArrayList ret;
+    QVector<QByteArray> ret;
     for (const QJsonValue prop : properties) {
         if (!isPod && !containsKey(prop, "notify") && !getBool(prop, "constant")) {
             qWarning() << "Skipping property" << getString(prop, "name")
@@ -221,17 +221,17 @@ QByteArray generateClass(const QJsonValue &cls, bool alwaysGenerateClass)
     return ret;
 }
 
-static QList<PODAttribute> propertyList2PODAttributes(const QJsonArray &list)
+static QVector<PODAttribute> propertyList2PODAttributes(const QJsonArray &list)
 {
-    QList<PODAttribute> ret;
+    QVector<PODAttribute> ret;
     for (const QJsonValue prop : list)
         ret.push_back(PODAttribute(getString(prop, "type"), getString(prop, "name")));
     return ret;
 }
 
-QList<ASTProperty> propertyList2AstProperties(const QJsonArray &list)
+QVector<ASTProperty> propertyList2AstProperties(const QJsonArray &list)
 {
-    QList<ASTProperty> ret;
+    QVector<ASTProperty> ret;
     for (const QJsonValue property : list) {
         if (!containsKey(property, "notify") && !getBool(property, "constant")) {
             qWarning() << "Skipping property" << getString(property, "name")
@@ -250,9 +250,9 @@ QList<ASTProperty> propertyList2AstProperties(const QJsonArray &list)
     return ret;
 }
 
-QList<ASTFunction> functionList2AstFunctionList(const QJsonArray &list)
+QVector<ASTFunction> functionList2AstFunctionList(const QJsonArray &list)
 {
-    QList<ASTFunction> ret;
+    QVector<ASTFunction> ret;
     for (const QJsonValue function : list) {
         ASTFunction func;
         func.name = getString(function, "name");

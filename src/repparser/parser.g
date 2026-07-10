@@ -45,7 +45,7 @@
 #include <rep_grammar_p.h>
 #include <qregexparser.h>
 #include <QStringList>
-#include <QList>
+#include <QVector>
 #include <QHash>
 #include <QRegularExpression>
 #include <QSet>
@@ -130,7 +130,7 @@ struct ASTFunction
 
     QString returnType;
     QString name;
-    QList<ASTDeclaration> params;
+    QVector<ASTDeclaration> params;
 };
 Q_DECLARE_TYPEINFO(ASTFunction, Q_RELOCATABLE_TYPE);
 
@@ -155,7 +155,7 @@ struct ASTEnum : public SignedType
 
     QString type;
     QString scope;
-    QList<ASTEnumParam> params;
+    QVector<ASTEnumParam> params;
     bool isSigned;
     bool isScoped;
     int max;
@@ -193,7 +193,7 @@ struct ASTModel : public SignedType
     void signature_impl(const AST &ast, QCryptographicHash &checksum) override;
     QString typeName() const override;
 
-    QList<ASTModelRole> roles;
+    QVector<ASTModelRole> roles;
     QString scope;
     int propertyIndex;
 };
@@ -208,14 +208,14 @@ struct ASTClass : public SignedType
     bool isValid() const;
     bool hasPointerObjects() const;
 
-    QList<ASTProperty> properties;
-    QList<ASTFunction> signalsList;
-    QList<ASTFunction> slotsList;
-    QList<ASTEnum> enums;
-    QList<ASTFlag> flags;
+    QVector<ASTProperty> properties;
+    QVector<ASTFunction> signalsList;
+    QVector<ASTFunction> slotsList;
+    QVector<ASTEnum> enums;
+    QVector<ASTFlag> flags;
     bool hasPersisted;
-    QList<ASTModel> modelMetadata;
-    QList<int> subClassPropertyIndices;
+    QVector<ASTModel> modelMetadata;
+    QVector<int> subClassPropertyIndices;
 };
 Q_DECLARE_TYPEINFO(ASTClass, Q_RELOCATABLE_TYPE);
 
@@ -236,20 +236,20 @@ struct POD : public SignedType
 {
     void signature_impl(const AST &ast, QCryptographicHash &checksum) override;
 
-    QList<PODAttribute> attributes;
-    QList<ASTEnum> enums;
-    QList<ASTFlag> flags;
+    QVector<PODAttribute> attributes;
+    QVector<ASTEnum> enums;
+    QVector<ASTFlag> flags;
 };
 Q_DECLARE_TYPEINFO(POD, Q_RELOCATABLE_TYPE);
 
 // The AST representation of a .rep file
 struct AST
 {
-    QList<ASTClass> classes;
-    QList<POD> pods;
-    QList<ASTEnum> enums;
-    QList<ASTFlag> flags;
-    QList<QString> enumUses;
+    QVector<ASTClass> classes;
+    QVector<POD> pods;
+    QVector<ASTEnum> enums;
+    QVector<ASTFlag> flags;
+    QVector<QString> enumUses;
     QStringList preprocessorDirectives;
     QStringList headerLines;
     QStringList footerLines;

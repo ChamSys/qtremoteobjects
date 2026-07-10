@@ -16,21 +16,20 @@
 // We mean it.
 //
 
-#include <QtCore/qabstractitemmodel.h>
 #include <QtCore/qdatastream.h>
-#include <QtCore/qdebug.h>
-#include <QtCore/qitemselectionmodel.h>
 #include <QtCore/qlist.h>
-#include <QtCore/qnamespace.h>
+#include <QtCore/qvector.h>
 #include <QtCore/qpair.h>
-#include <QtCore/qsize.h>
 #include <QtCore/qvariant.h>
+#include <QtCore/qabstractitemmodel.h>
+#include <QtCore/qitemselectionmodel.h>
+#include <QtCore/qsize.h>
+#include <QtCore/qdebug.h>
+#include <QtCore/qnamespace.h>
 #include <QtRemoteObjects/qtremoteobjectglobal.h>
 #include <QtCore/private/qglobal_p.h>
 
 QT_BEGIN_NAMESPACE
-
-namespace QtPrivate {
 
 struct ModelIndex
 {
@@ -46,7 +45,7 @@ struct ModelIndex
     int column;
 };
 
-typedef QList<ModelIndex> IndexList;
+typedef QVector<ModelIndex> IndexList;
 
 struct IndexValuePair
 {
@@ -66,7 +65,7 @@ struct IndexValuePair
     QVariantList data;
     Qt::ItemFlags flags;
     bool hasChildren;
-    QList<IndexValuePair> children;
+    QVector<IndexValuePair> children;
     QSize size;
 };
 
@@ -75,12 +74,12 @@ struct DataEntries
     inline bool operator==(const DataEntries &other) const { return data == other.data; }
     inline bool operator!=(const DataEntries &other) const { return !(*this == other); }
 
-    QList<IndexValuePair> data;
+    QVector<IndexValuePair> data;
 };
 
 struct MetaAndDataEntries : DataEntries
 {
-    QList<int> roles;
+    QVector<int> roles;
     QSize size;
 };
 
@@ -217,16 +216,14 @@ inline IndexList toModelIndexList(const QModelIndex &index, const QAbstractItemM
     return list;
 }
 
-} // namespace QtPrivate
-
 QT_END_NAMESPACE
 
-QT_DECL_METATYPE_EXTERN_TAGGED(QtPrivate::ModelIndex, QtPrivate__ModelIndex, /* not exported */)
-QT_DECL_METATYPE_EXTERN_TAGGED(QtPrivate::IndexList, QtPrivate__IndexList, /* not exported */)
-QT_DECL_METATYPE_EXTERN_TAGGED(QtPrivate::DataEntries, QtPrivate__DataEntries, /* not exported */)
-QT_DECL_METATYPE_EXTERN_TAGGED(QtPrivate::MetaAndDataEntries, QtPrivate__MetaAndDataEntries,
+QT_DECL_METATYPE_EXTERN_TAGGED(ModelIndex, ModelIndex, /* not exported */)
+QT_DECL_METATYPE_EXTERN_TAGGED(IndexList, IndexList, /* not exported */)
+QT_DECL_METATYPE_EXTERN_TAGGED(DataEntries, DataEntries, /* not exported */)
+QT_DECL_METATYPE_EXTERN_TAGGED(MetaAndDataEntries, MetaAndDataEntries,
                                /* not exported */)
-QT_DECL_METATYPE_EXTERN_TAGGED(QtPrivate::IndexValuePair, QtPrivate__IndexValuePair,
+QT_DECL_METATYPE_EXTERN_TAGGED(IndexValuePair, IndexValuePair,
                                /* not exported */)
 QT_DECL_METATYPE_EXTERN_TAGGED(Qt::Orientation, Qt__Orientation, /* not exported */)
 QT_DECL_METATYPE_EXTERN_TAGGED(QItemSelectionModel::SelectionFlags,

@@ -86,10 +86,10 @@ static QString fullyQualifiedName(const ASTClass& classContext, const QString &c
 }
 
 // for enums we need to transform signal/slot arguments to include the class scope
-static QList<ASTFunction> transformEnumParams(const ASTClass& classContext,
-                                              const QList<ASTFunction> &methodList,
+static QVector<ASTFunction> transformEnumParams(const ASTClass& classContext,
+                                              const QVector<ASTFunction> &methodList,
                                               const QString &typeName) {
-    QList<ASTFunction> localList = methodList;
+    QVector<ASTFunction> localList = methodList;
     for (ASTFunction &astFunction : localList) {
         for (ASTDeclaration &astParam : astFunction.params) {
             for (const ASTEnum &astEnum : classContext.enums) {
@@ -494,7 +494,7 @@ QString getEnumType(const ASTEnum &en)
     }
 }
 
-void RepCodeGenerator::generateDeclarationsForEnums(const QList<ASTEnum> &enums,
+void RepCodeGenerator::generateDeclarationsForEnums(const QVector<ASTEnum> &enums,
                                                     bool generateQENUM)
 {
     if (!generateQENUM) {
@@ -527,7 +527,7 @@ void RepCodeGenerator::generateEnumGadget(const ASTEnum &en, const QString &clas
                 "\n"
                 "public:\n";
 
-    auto enums = QList<ASTEnum>() << en;
+    auto enums = QVector<ASTEnum>() << en;
     generateDeclarationsForEnums(enums);
     if (en.flagIndex >= 0) {
         auto flag = m_ast.flags.at(en.flagIndex);
@@ -765,7 +765,7 @@ void RepCodeGenerator::generateClass(Mode mode, const ASTClass &astClass,
             m_stream << metaTypeRegistrationCode << Qt::endl;
         m_stream << "    }" << Qt::endl;
     } else {
-        QList<int> constIndices;
+        QVector<int> constIndices;
         for (int index = 0; index < astClass.properties.size(); ++index) {
             const ASTProperty &property = astClass.properties.at(index);
             if (property.modifier == ASTProperty::Constant)
@@ -1117,7 +1117,7 @@ void RepCodeGenerator::generateSourceAPI(const ASTClass &astClass)
                                         QString::number(i))
             << Qt::endl;
 
-    QList<ASTFunction> signalsList = transformEnumParams(astClass, astClass.signalsList,
+    QVector<ASTFunction> signalsList = transformEnumParams(astClass, astClass.signalsList,
                                                          QStringLiteral("typename ObjectType"));
     for (qsizetype i = 0; i < signalCount; ++i) {
         const ASTFunction &sig = signalsList.at(i);
@@ -1131,7 +1131,7 @@ void RepCodeGenerator::generateSourceAPI(const ASTClass &astClass)
                  << Qt::endl;
     }
     const auto slotCount = astClass.slotsList.size();
-    QList<ASTProperty> pushProps;
+    QVector<ASTProperty> pushProps;
     for (const ASTProperty &property : astClass.properties) {
         if (property.modifier == ASTProperty::ReadPush)
             pushProps << property;
@@ -1157,7 +1157,7 @@ void RepCodeGenerator::generateSourceAPI(const ASTClass &astClass)
                  << Qt::endl;
     }
 
-    QList<ASTFunction> slotsList = transformEnumParams(astClass, astClass.slotsList,
+    QVector<ASTFunction> slotsList = transformEnumParams(astClass, astClass.slotsList,
                                                        QStringLiteral("typename ObjectType"));
     for (qsizetype i = 0; i < slotCount; ++i) {
         const ASTFunction &slot = slotsList.at(i);
